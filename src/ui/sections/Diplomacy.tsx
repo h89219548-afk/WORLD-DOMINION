@@ -1,3 +1,5 @@
+import { ask } from '../ask';
+import '../../components/power/power.css';
 import { useMemo, useState } from 'react';
 import { CountrySelect } from '../../components/common/CountrySelect';
 import { CountryFlag } from '../../components/common/CountryFlag';
@@ -89,11 +91,11 @@ export function Diplomacy({ countryId, countries, date }: { countryId: string; c
             <button disabled={!economy.get(countryId)} onClick={() => setResult(diplomacy.setRepresentation(countryId, target, 'embassy') ? 'فُتحت السفارة وسُجلت كلفتها' : 'تعذّر فتح السفارة')}>{tr('فتح سفارة')}</button>
             <button onClick={agree}>{tr('اتفاقية تجارية')}</button>
             {(['nonAggression', 'alliance'] as Pact[]).map((p) => r.pacts.includes(p)
-              ? <button key={p} onClick={() => { if (window.confirm(tr('نقض الاتفاق يضر بالعلاقة. متابعة؟'))) diplomacy.breakPact(countryId, target, p); }}>{tr('نقض')}: {tr(PACT_LABEL[p])}</button>
+              ? <button key={p} onClick={() => { void ask(tr('نقض الاتفاق يضر بالعلاقة. متابعة؟'), tr('نعم'), tr('إلغاء')).then((ok) => { if (ok) diplomacy.breakPact(countryId, target, p); }); }}>{tr('نقض')}: {tr(PACT_LABEL[p])}</button>
               : <button key={p} onClick={() => say(diplomacy.propose(countryId, target, p))}>{tr('اعرض')}: {tr(PACT_LABEL[p])} <small>(≥{THRESHOLD[p]})</small></button>)}
             {r.sanctionsBy.includes(countryId)
               ? <button onClick={() => diplomacy.lift(countryId, target)}>{tr('رفع العقوبات')}</button>
-              : <button className="danger" onClick={() => { if (window.confirm(tr('العقوبات تلغي الاتفاقيات والتجارة مع هذه الدولة. متابعة؟'))) diplomacy.sanction(countryId, target); }}>{tr('فرض عقوبات')}</button>}
+              : <button className="danger" onClick={() => { void ask(tr('العقوبات تلغي الاتفاقيات والتجارة مع هذه الدولة. متابعة؟'), tr('نعم'), tr('إلغاء')).then((ok) => { if (ok) diplomacy.sanction(countryId, target); }); }}>{tr('فرض عقوبات')}</button>}
           </div>
           <div className="field-stack">
             <label>{tr('مقترح اتفاق جديد')}</label>

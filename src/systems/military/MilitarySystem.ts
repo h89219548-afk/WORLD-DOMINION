@@ -37,6 +37,13 @@ export class MilitarySystem implements GameSystem {
   }
   all(): readonly Unit[] { return this.units; }
 
+  destroy(owner: string, count: number) {
+    const lost = new Set(this.units.filter((u) => u.owner === owner).slice(0, count));
+    if (!lost.size) return;
+    this.units = this.units.filter((u) => !lost.has(u));
+    this.changed();
+  }
+
   recruit(owner: string, home: Point): boolean {
     if (this.units.filter((u) => u.owner === owner).length >= 10) return false;
     const id = this.units.reduce((m, u) => Math.max(m, u.id), 0) + 1;

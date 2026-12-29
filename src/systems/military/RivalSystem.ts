@@ -8,7 +8,7 @@ export class RivalSystem implements GameSystem {
   readonly id = 'rival';
   readonly interval = 30;
   private turns = 0;
-  constructor(private player: () => string | null | undefined, private countries: () => { id: string; center: Point }[], private peaceful: (a: string, b: string) => boolean = () => false) {}
+  constructor(private player: () => string | null | undefined, private countries: () => { id: string; center: Point }[], private peaceful: (a: string, b: string) => boolean = () => false, private arm: (rival: string, years: number, amount: number) => void = () => {}) {}
   init() {}
   dispose() {}
 
@@ -26,6 +26,7 @@ export class RivalSystem implements GameSystem {
     if (!rival) return;
     if (military.attack(rival.id, me, me)) { territory.annex(me, rival.id); return; }
     for (let i = 0; i < level.recruits; i++) military.recruit(rival.id, rival.center);
+    if (difficulty() !== 'easy') this.arm(rival.id, this.turns / 12, level.recruits);
     const needed = military.all().filter((u) => u.owner === me && u.at === me && !u.to).length + level.margin;
     const ready = military.all().filter((u) => u.owner === rival.id && u.at === rival.id && !u.to);
     if (ready.length >= needed) ready.forEach((u) => military.move(u.id, me, home.center));

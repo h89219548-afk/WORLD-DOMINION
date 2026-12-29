@@ -30,6 +30,8 @@ import { politics } from '../systems/politics/PoliticalSystem';
 import { territory } from '../systems/territory/TerritorySystem';
 import { countryList } from './countries';
 import { StartMenu } from '../components/menu/StartMenu';
+import { PowerPanel } from '../components/power/PowerPanel';
+import { PlotAlert } from '../components/power/PlotAlert';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
 import { BattleScreen } from '../components/war/BattleScreen';
@@ -257,6 +259,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'intelligence': return <Intelligence countryId={playerId} countries={countries} />;
       case 'infrastructure': return <><Projects countryId={playerId} group="infrastructure" /><InfrastructureScreen countryId={playerId} /></>;
       case 'arsenal': return <WarTree countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} />;
+      case 'power': return <PowerPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'technology': return <TechTree countryId={playerId} />;
       case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;
@@ -305,6 +308,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       <main className="shell__stage" key="stage">
         <iframe key={lang} ref={strategicMapFrame} className="shell__map" title={tr('WORLD DOMINION MAP V17 — متزامنة مع المحاكاة')}
           src={`${import.meta.env.BASE_URL}strategic-map-v17/world-dominion-map.html`} />
+        {playerId && <PlotAlert countryId={playerId} />}
         {playerId && <BattleScreen playerId={playerId} date={clock.date} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />}
         {loaded === 'error' && <p className="shell__alert" role="alert">{tr('تعذّر تحميل بيانات الدول')} <button onClick={() => { setLoaded('loading'); void load(); }}>{tr('إعادة المحاولة')}</button></p>}
         {notice && <p className="shell__alert" role="alert">{tr(notice)} <button onClick={() => setNotice('')}>{tr('إغلاق')}</button></p>}

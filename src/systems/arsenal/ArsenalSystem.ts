@@ -60,6 +60,17 @@ export class ArsenalSystem implements GameSystem {
     return true;
   }
 
+  /** Rivals arm over time: tanks from their own industry, or imported if they have none. */
+  grant(country: string, years: number, amount: number) {
+    const own = FAMILIES.find((f) => country.endsWith(`:${f.iso}`)) ?? family('ru');
+    const models = modelsOf(own.id, 'tank');
+    const tier = Math.min(models.length, 1 + Math.floor(years));
+    const model = modelName(models[tier - 1]!);
+    const stock = this.of(country), key = line(own.id, 'tank');
+    this.stocks = { ...this.stocks, [country]: { ...stock, tier: { ...stock.tier, [key]: Math.max(tier, stock.tier[key] ?? 0) }, count: { ...stock.count, [model]: this.count(country, model) + amount } } };
+    this.changed();
+  }
+
   update() {
     let worked = false;
     for (const [country, stock] of Object.entries(this.stocks)) {

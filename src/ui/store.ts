@@ -7,10 +7,11 @@ import { economy } from '../systems/economy/EconomySystem';
 import { intelligence } from '../systems/intelligence/IntelligenceSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { politics } from '../systems/politics/PoliticalSystem';
+import { power } from '../systems/power/PowerSystem';
 import { territory } from '../systems/territory/TerritorySystem';
 import { trade } from '../systems/trade/TradeSystem';
 
-const STORES = { arsenal, chronicle, development, diplomacy, economy, intelligence, military, politics, territory, trade };
+const STORES = { arsenal, chronicle, development, diplomacy, economy, intelligence, military, politics, power, territory, trade };
 export type StoreName = keyof typeof STORES;
 
 /** Re-renders the caller only when one of the named systems changes. */

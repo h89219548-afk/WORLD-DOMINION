@@ -1,3 +1,5 @@
+import { ask } from '../../ui/ask';
+import '../power/power.css';
 import { useCallback, useEffect, useState } from 'react';
 import { currentLang, useLang } from '../../i18n';
 import type { SaveInfo, SaveManager } from '../../core/save/SaveManager';
@@ -42,7 +44,7 @@ export function SavePanel({ saves, canSave, nameOf, onLoad }: { saves: SaveManag
       {list.map(({ id, data, error }) => (
         <div key={id}>
           <p>{data ? `${data.name} · ${data.clock.date} · ${nameOf(data.player)} · ${data.modifiedAt.slice(0, 16)} · v${data.gameVersion}` : `${id}: ${tr('تالف')} (${error})`}</p>
-          <button onClick={() => { if (window.confirm(tr('تحميل هذا الحفظ يستبدل الحالة الحالية. متابعة؟'))) void onLoad(id).then((done) => setMessage(tr(done)), (e) => setMessage(`${tr('فشلت العملية')}: ${e instanceof Error ? e.message : e}`)); }}>{tr('تحميل')}</button>
+          <button onClick={() => { void ask(tr('تحميل هذا الحفظ يستبدل الحالة الحالية. متابعة؟'), tr('نعم'), tr('إلغاء')).then((ok) => { if (ok) void onLoad(id).then((done) => setMessage(tr(done)), (e) => setMessage(`${tr('فشلت العملية')}: ${e instanceof Error ? e.message : e}`)); }); }}>{tr('تحميل')}</button>
           {data && <button onClick={() => void run(saves.rename(id, name), tr('تمت إعادة التسمية'))} disabled={!name.trim()}>{tr('تسمية')}</button>}
           {deleting === id
             ? <button onClick={() => { setDeleting(''); void run(saves.delete(id), tr('تم الحذف')); }}>{tr('تأكيد الحذف')}</button>

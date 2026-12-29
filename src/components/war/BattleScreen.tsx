@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { military } from '../../systems/military/MilitarySystem';
+import { security } from '../../systems/security/SecuritySystem';
 import { territory } from '../../systems/territory/TerritorySystem';
 import { economy } from '../../systems/economy/EconomySystem';
 import { diplomacy } from '../../systems/diplomacy/DiplomacySystem';
@@ -18,7 +19,7 @@ const Tank = ({ x, y, flip, dead }: { x: number; y: number; flip?: boolean; dead
 
 /** A button on the map for every place where the player's units face another holder, and the battle screen it opens. */
 export function BattleScreen({ playerId, date, home, nameOf }: Props) {
-  useSystems('military', 'territory', 'diplomacy');
+  useSystems('military', 'territory', 'diplomacy', 'security');
   const { tr } = useLang();
   const [open, setOpen] = useState<string>();
   const [won, setWon] = useState<{ place: string; holder: string; mine: number; theirs: number; lost: number }>();
@@ -27,7 +28,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const [exile, setExile] = useState(false);
   const still = military.all().filter((u) => !u.to);
   const fronts = [...new Set(still.filter((u) => u.owner === playerId).map((u) => u.at))]
-    .filter((id) => id !== playerId && territory.ownerOf(id) !== ours && !diplomacy.peaceful(playerId, territory.ownerOf(id)));
+    .filter((id) => id !== playerId && !security.hasBase(playerId, id) && territory.ownerOf(id) !== ours && !diplomacy.peaceful(playerId, territory.ownerOf(id)));
 
   const place = won?.place ?? (open && fronts.includes(open) ? open : undefined);
   const holder = won?.holder ?? (place ? territory.ownerOf(place) : '');

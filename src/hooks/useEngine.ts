@@ -6,6 +6,7 @@ import { chronicle } from '../systems/chronicle/ChronicleSystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
+import { security } from '../systems/security/SecuritySystem';
 import { RivalSystem } from '../systems/military/RivalSystem';
 import { computeBounds } from '../geography';
 import { trade } from '../systems/trade/TradeSystem';
@@ -40,6 +41,8 @@ export function useEngine(repository: GeoRepository) {
     }), (a, b) => diplomacy.peaceful(a, b) || power.isClient(b, a), (rival, years, amount) => arsenal.grant(rival, years, amount)));
     power.player = () => engine.state.getState().player.activeCountryId;
     engine.register(power);
+    security.player = power.player;
+    engine.register(security);
     // Last, so it is restored after the systems whose changes it records.
     chronicle.player = () => engine.state.getState().player.activeCountryId;
     engine.register(chronicle);

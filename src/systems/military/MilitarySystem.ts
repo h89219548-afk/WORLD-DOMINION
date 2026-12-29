@@ -37,6 +37,12 @@ export class MilitarySystem implements GameSystem {
   }
   all(): readonly Unit[] { return this.units; }
 
+  /** Disbands an owner's units standing in one place. */
+  dismiss(owner: string, place: string) {
+    this.units = this.units.filter((u) => u.owner !== owner || u.to || u.at !== place);
+    this.changed();
+  }
+
   destroy(owner: string, count: number) {
     const lost = new Set(this.units.filter((u) => u.owner === owner).slice(0, count));
     if (!lost.size) return;
@@ -44,10 +50,11 @@ export class MilitarySystem implements GameSystem {
     this.changed();
   }
 
-  recruit(owner: string, home: Point): boolean {
+  /** `at` is the owner's own country unless the unit is raised at a foreign base. */
+  recruit(owner: string, home: Point, at: string = owner): boolean {
     if (this.units.filter((u) => u.owner === owner).length >= 10) return false;
     const id = this.units.reduce((m, u) => Math.max(m, u.id), 0) + 1;
-    this.units = [...this.units, { id, owner, at: owner, from: home, dest: home, progress: 0, days: 0 }];
+    this.units = [...this.units, { id, owner, at, from: home, dest: home, progress: 0, days: 0 }];
     this.changed();
     return true;
   }

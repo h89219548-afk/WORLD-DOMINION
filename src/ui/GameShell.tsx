@@ -32,6 +32,7 @@ import { countryList } from './countries';
 import { StartMenu } from '../components/menu/StartMenu';
 import { PowerPanel } from '../components/power/PowerPanel';
 import { PlotAlert } from '../components/power/PlotAlert';
+import { SecurityPanel } from '../components/security/SecurityPanel';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
 import { BattleScreen } from '../components/war/BattleScreen';
@@ -260,6 +261,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'infrastructure': return <><Projects countryId={playerId} group="infrastructure" /><InfrastructureScreen countryId={playerId} /></>;
       case 'arsenal': return <WarTree countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} />;
       case 'power': return <PowerPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
+      case 'security': return <SecurityPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'technology': return <TechTree countryId={playerId} />;
       case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;

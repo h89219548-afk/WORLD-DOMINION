@@ -36,8 +36,8 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const place = won?.place ?? (open && fronts.includes(open) ? open : undefined);
   const holder = won?.holder ?? (place === playerId ? invader ?? '' : place ? territory.ownerOf(place) : '');
   const mine = won?.mine ?? still.filter((u) => u.owner === playerId && u.at === place).length;
-  const theirs = won?.theirs ?? 1 + still.filter((u) => u.owner === holder && u.at === place).length;
-  const support = Math.max(0, Math.floor((military.forces(playerId).air - military.forces(holder).air) / 2)) + military.fireSupport(playerId, holder);
+  const theirs = won?.theirs ?? (place ? military.garrison(place, holder) : 0);
+  const support = military.support(playerId, holder);
   const enough = mine + support > theirs;
   // Rivals march on the player: say so while there is still time to defend.
   const threats = [...new Set(military.all().filter((u) => u.owner !== playerId && (u.to === playerId || (!u.to && u.at === playerId))).map((u) => u.owner))];
@@ -57,7 +57,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
 
   // An occupied country can rise again: raise resistance units at home, then take the land back.
   const rebels = still.filter((u) => u.owner === playerId && u.at === playerId).length;
-  const garrison = 1 + still.filter((u) => u.owner === ours && u.at === playerId).length;
+  const garrison = military.garrison(playerId, ours);
   const raised = military.all().filter((u) => u.owner === playerId).length;
   if (occupied) return exile
     ? <div className="battle-calls"><button onClick={() => setExile(false)}>{tr('أرضك محتلة')}</button></div>
@@ -66,7 +66,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
       <div className="battle-score"><span>{tr('المقاومة')}: <bdi>{rebels}</bdi></span><span>{tr('الدفاع')}: <bdi>{garrison}</bdi></span></div>
       <p className="hall-result">{tr('لازم المقاومة تكون أكثر من الدفاع.')}</p>
       <div className="battle-actions">
-        <button disabled={!home || raised >= 10 || !economy.get(playerId)} onClick={() => { if (home && military.recruit(playerId, home)) economy.applyPolicyEffects(playerId, {}, 0.001); }}>{tr('جنّد المقاومة')}</button>
+        <button disabled={!home || raised >= military.unitLimit(playerId) || !economy.get(playerId)} onClick={() => { if (home && military.recruit(playerId, home)) economy.applyPolicyEffects(playerId, {}, 0.001); }}>{tr('جنّد المقاومة')}</button>
         <button className="primary" disabled={rebels <= garrison} onClick={() => { if (military.attack(playerId, playerId, ours)) territory.release(playerId, date); }}>{tr('حرّر بلادك')}</button>
         <button onClick={() => setExile(true)}>{tr('لاحقًا')}</button>
       </div>

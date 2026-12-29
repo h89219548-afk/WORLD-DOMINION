@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { EN } from '../src/i18n.en';
 import { setLang, translate } from '../src/i18n';
+import { WORLD } from '../src/systems/politics/worldParties';
 
 const ARABIC = /[\u0621-\u064A]/;
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
@@ -13,7 +14,12 @@ const SOURCES = [...files('src/ui'), ...files('src/components'), ...files('src/m
 describe('localization', () => {
   test('every Arabic string literal has an English entry', () => {
     const missing = new Set<string>();
-    for (const f of SOURCES) for (const s of literals(readFileSync(f, 'utf8'))) {
+    // The party table is one long literal, so its names are checked one by one below.
+    const TABLE = 'src/systems/politics/worldParties.ts';
+    for (const name of WORLD.trim().split('\n').flatMap((line) => line.replace(/^\S+ \S+ /, '').split(';').map((p) => p.slice(p.indexOf(':') + 1)))) {
+      if (ARABIC.test(name) && translateEnglish(name) === name) missing.add(`${TABLE}: ${name}`);
+    }
+    for (const f of SOURCES.filter((x) => x !== TABLE)) for (const s of literals(readFileSync(f, 'utf8'))) {
       if (ARABIC.test(s) && !s.includes('${') && translateEnglish(s) === s) missing.add(`${f}: ${s}`);
     }
     expect([...missing]).toEqual([]);

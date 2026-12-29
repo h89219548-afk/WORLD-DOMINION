@@ -7,15 +7,18 @@ import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
+import { provincesOf } from '../systems/war/geo';
 import { war } from '../systems/war/WarSystem';
 import { RivalSystem } from '../systems/military/RivalSystem';
 import { computeBounds } from '../geography';
+import { worldOrder } from '../systems/territory/WorldOrderSystem';
+import { occupation } from '../systems/territory/OccupationSystem';
 import { trade } from '../systems/trade/TradeSystem';
 import { territory } from '../systems/territory/TerritorySystem';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActiveCountryManager } from '../core/player/CountryControl';
 import type { GeoRepository } from '../geography';
-import { economy } from '../systems/economy/EconomySystem';
+import { economy, population } from '../systems/economy/EconomySystem';
 import { politics } from '../systems/politics/PoliticalSystem';
 import { Engine } from '../core/engine/Engine';
 
@@ -29,9 +32,25 @@ export function useEngine(repository: GeoRepository) {
     engine.register(territory);
     engine.register(military);
     engine.register(arsenal);
+    occupation.player = () => engine.state.getState().player.activeCountryId;
+    engine.register(occupation);
+    worldOrder.player = occupation.player;
+    worldOrder.centers = () => repository.view('country').all().flatMap((c) => { const center = CENTERS[c.id.slice(8)]; return center ? [{ id: c.id, center }] : []; });
+    // Bigger populations field a bigger militia: 1 to 5.
+    military.unitLimit = (owner) => 10 + territory.heldBy(owner).length;
+    military.militia = (place, holder) => {
+      const owner = territory.ownerOf(place);
+      // Retaking your own land, or fighting someone who does not hold it, meets only one militia.
+      if (holder !== owner || (owner !== place && place === engine.state.getState().player.activeCountryId)) return 1;
+      const s = economy.get(place), people = s ? population(s) : 0;
+      // A country fought province by province is already sized by how many provinces it has.
+      const militia = provincesOf(place).length ? 1 : people > 1e8 ? 5 : people > 3e7 ? 4 : people > 8e6 ? 3 : people > 2e6 ? 2 : 1;
+      return militia + worldOrder.defenceBonus(owner);
+    };
     military.fireSupport = (owner, holder) => arsenal.support(owner, holder);
     engine.register(trade);
     engine.register(diplomacy);
+    engine.register(worldOrder);
     engine.register(development);
     engine.register(intelligence);
     military.upkeep = (owner, share) => { economy.charge(owner, share); };

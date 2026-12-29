@@ -17,6 +17,7 @@ export class TerritorySystem implements GameSystem {
   resetState() { this.owners = {}; this.log = []; this.provinces = {}; this.changed(); }
 
   ownerOf(id: string): string { return this.owners[id] ?? id; }
+  occupied(): string[] { return Object.keys(this.owners); }
   heldBy(owner: string): string[] { return Object.keys(this.owners).filter((id) => this.owners[id] === owner); }
 
   regions(): Readonly<Record<string, string>> { return this.provinces; }

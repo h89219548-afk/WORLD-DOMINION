@@ -6,7 +6,7 @@ import { military, type Point } from '../../systems/military/MilitarySystem';
 import { territory } from '../../systems/territory/TerritorySystem';
 import { economy } from '../../systems/economy/EconomySystem';
 
-export function MilitaryPanel({ countryId, countries, date }: { date: string; countryId: string; countries: (CountryOption & { center?: Point })[] }) {
+export function MilitaryPanel({ countryId, countries }: { date: string; countryId: string; countries: (CountryOption & { center?: Point })[] }) {
   useSyncExternalStore(military.subscribe, military.getVersion, military.getVersion);
   const { tr } = useLang();
   const [target, setTarget] = useState('');
@@ -34,9 +34,9 @@ export function MilitaryPanel({ countryId, countries, date }: { date: string; co
         .map((id) => {
           const holder = territory.ownerOf(id);
           const mine = military.all().filter((u) => u.owner === countryId && !u.to && u.at === id).length;
-          const defence = 1 + military.all().filter((u) => u.owner === holder && !u.to && u.at === id).length;
+          const defence = military.garrison(id, holder);
           return <p className="row-card" key={id}>{find(id)?.name ?? id}: {tr('قواتك')} {mine} · {tr('الدفاع')} {defence}
-            <button disabled={mine <= defence} onClick={() => { if (military.attack(countryId, id, holder)) war.occupy(countryId, id); }}>{tr('احتل')}</button></p>;
+            <button disabled={mine + military.support(countryId, holder) <= defence} onClick={() => { if (military.attack(countryId, id, holder)) war.occupy(countryId, id); }}>{tr('احتل')}</button></p>;
         })}
     </section>
   );

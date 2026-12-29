@@ -96,6 +96,7 @@ describe('projects, intelligence, forces', () => {
   test('an intelligence report arrives after the mission time', () => {
     const { run } = world();
     military.build(B, 'air');
+    for (let i = 0; i < 90; i++) military.update();
     intelligence.launch(A, B);
     run(MISSION_DAYS);
     expect(intelligence.reports(A)).toHaveLength(1);
@@ -107,7 +108,8 @@ describe('projects, intelligence, forces', () => {
     military.move(1, B, [0.1, 0.1]);
     military.update(); military.update();
     expect(military.attack(A, B, B)).toBe(false);
-    military.build(A, 'air'); military.build(A, 'air');
+    for (let i = 0; i < 4; i++) military.build(A, 'air');
+    for (let i = 0; i < 90; i++) military.update();
     expect(military.attack(A, B, B)).toBe(true);
   });
 });
@@ -137,6 +139,7 @@ describe('save and load', () => {
     diplomacy.mission(A, B);
     development.start(A, 'rail');
     military.build(A, 'navy');
+    for (let i = 0; i < 180; i++) military.update();
     intelligence.launch(A, B);
     const saves = new SaveManager(new MemoryStorage(), engine, active, '1.1.0');
     const data = await saves.save('one', 'one');

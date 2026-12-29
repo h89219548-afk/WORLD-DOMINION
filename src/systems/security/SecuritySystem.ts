@@ -95,7 +95,7 @@ export class SecuritySystem implements GameSystem {
     this.day = day;
     const me = this.player();
     if (!me || day % 30) return;
-    for (const host of this.basesOf(me)) economy.charge(me, BASE_UPKEEP);
+    this.basesOf(me).forEach(() => economy.charge(me, BASE_UPKEEP));
     // Organisations grow while left alone, and hurt the country they sit in.
     this.orgs = this.orgs.map((o) => ({ ...o, strength: Math.min(10, o.strength + (day % 90 ? 0 : 1)) }));
     if (this.orgs.some((o) => o.at === me && o.strength >= 3)) this.approve(me, -1);

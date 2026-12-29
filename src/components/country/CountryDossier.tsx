@@ -19,7 +19,7 @@ const TABS = ['السياسة', 'الاقتصاد', 'الجيش', 'الدبلو�
 const RESOURCE: Record<string, string> = { oil: 'النفط', gas: 'الغاز', coal: 'الفحم', iron: 'الحديد', copper: 'النحاس', bauxite: 'البوكسيت', phosphate: 'الفوسفات', rare_earths: 'العناصر النادرة', lithium: 'الليثيوم', gold: 'الذهب', cobalt: 'الكوبالت', nickel: 'النيكل', uranium: 'اليورانيوم', timber: 'الأخشاب' };
 
 /** A foreign country's file: public figures are always shown, secret ones only as dated by the player's last intelligence report. */
-export function CountryDossier({ id, playerId, nameOf, home, center, date = '' }: { id: string; playerId: string; nameOf(id: string): string; home?: Point; center?: Point; date?: string }) {
+export function CountryDossier({ id, playerId, nameOf, home, center }: { id: string; playerId: string; nameOf(id: string): string; home?: Point; center?: Point; date?: string }) {
   useSystems('economy', 'politics', 'diplomacy', 'development', 'chronicle', 'military', 'trade', 'territory', 'intelligence');
   const { tr } = useLang();
   const title = useEntryTitle(nameOf);
@@ -42,7 +42,7 @@ export function CountryDossier({ id, playerId, nameOf, home, center, date = '' }
   const army = military.all().filter((u) => u.owner === playerId);
   const there = army.filter((u) => !u.to && u.at === id).length, onWay = army.filter((u) => u.to === id);
   const ready = army.find((u) => !u.to && u.at !== id);
-  const defence = 1 + military.all().filter((u) => u.owner === holder && !u.to && u.at === id).length;
+  const defence = military.garrison(id, holder);
   const pact = r.pacts.includes('alliance') || r.pacts.includes('nonAggression');
   const myGdp = economy.get(playerId)?.gdp.nominal ?? 0, gift = myGdp * 0.01;
   const programs = diplomacy.allAid(playerId).filter((a) => a.recipient === id);
@@ -95,7 +95,7 @@ export function CountryDossier({ id, playerId, nameOf, home, center, date = '' }
               {rows([['قواتك هناك', there], ['في الطريق', onWay.length], ['الدفاع', there ? defence : '؟']])}
               {onWay[0] && <small>{tr('الأيام المتبقية')}: <bdi>{Math.min(...onWay.map((u) => u.days - u.progress))}</bdi></small>}
               {pact ? <span>{tr('بينكما اتفاق. انقضه من خانة الدبلوماسية قبل الهجوم.')}</span> : <div className="dossier-actions">
-                <button disabled={!home || !myGdp || army.length >= 10} onClick={() => { if (home && military.recruit(playerId, home)) { economy.applyPolicyEffects(playerId, {}, 0.001); say('جُنّدت وحدة'); } }}>{tr('جنّد وحدة')} <small><bdi>{army.length}</bdi>/10</small></button>
+                <button disabled={!home || !myGdp || army.length >= military.unitLimit(playerId)} onClick={() => { if (home && military.recruit(playerId, home)) { economy.applyPolicyEffects(playerId, {}, 0.001); say('جُنّدت وحدة'); } }}>{tr('جنّد وحدة')} <small><bdi>{army.length}</bdi>/{military.unitLimit(playerId)}</small></button>
                 <button disabled={!center || !ready} onClick={() => { if (ready && center && military.move(ready.id, id, center)) say('تحركت وحدة'); }}>{tr('أرسل وحدة')}</button>
                 {risky('attack', tr('اهجم واحتل'), () => { if (military.attack(playerId, id, holder)) { war.occupy(playerId, id); say('انتصرت واحتللت الأرض'); } else say('قواتك لا تكفي. لازم تكون أكثر من الدفاع.'); })}
               </div>}

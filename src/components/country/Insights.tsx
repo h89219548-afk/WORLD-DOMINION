@@ -32,6 +32,9 @@ export function Insights({ countryId }: { countryId: string }) {
     ['رضا شعبي 60% أو أكثر', (gov?.government.approval ?? 0) >= 60],
     ['دين أقل من نصف الناتج', debt < 0.5],
     ['ضم دولة (صندوق رملي)', territory.heldBy(countryId).length > 0],
+    ['قوة إقليمية: 5 دول تحت سيطرتك', territory.heldBy(countryId).length >= 5],
+    ['إمبراطورية: 15 دولة تحت سيطرتك', territory.heldBy(countryId).length >= 15],
+    ['أكبر اقتصاد في العالم', rank((s) => s.gdp.nominal) === 1],
   ];
 
   return (

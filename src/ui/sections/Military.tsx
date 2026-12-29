@@ -41,10 +41,10 @@ export function Military({ countryId, countries, date }: { countryId: string; co
       <section className="card">
         <h2>{tr('فئات المعدات')}</h2>
         {BRANCHES.map(([branch, label, action]) => <div className="row-card" key={branch}>
-          <span><b>{tr(label)}</b> {forces[branch]}/{BRANCH_LIMIT}<br /><small>{tr('التكلفة')} {s ? number(s.gdp.nominal * COSTS[branch]) : '—'}</small></span>
-          <button disabled={!s || forces[branch] >= BRANCH_LIMIT} onClick={() => build(branch)}>{tr(action)}</button>
+          <span><b>{tr(label)}</b> {forces[branch]}/{BRANCH_LIMIT}{military.pending(countryId, branch) > 0 && <> · {tr('قيد البناء')}: <bdi>{military.pending(countryId, branch)}</bdi></>}<br /><small>{tr('التكلفة')} {s ? number(s.gdp.nominal * COSTS[branch]) : '—'}</small></span>
+          <button disabled={!s || forces[branch] + military.pending(countryId, branch) >= BRANCH_LIMIT} onClick={() => build(branch)}>{tr(action)}</button>
         </div>)}
-        <p><small>{tr('سربان جويان أكثر من المدافع يضيفان نقطة هجوم. الأساطيل تدخل في مؤشر القوة فقط؛ لا توجد معارك بحرية.')}</small></p>
+        <p><small>{tr('كل أربعة أسراب أكثر من المدافع تضيف نقطة هجوم. بناء السرب 90 يومًا والأسطول 180 يومًا. الأرض المحتلة تدفع 5% من ناتجها شهريًا، وتتحرر بعد 180 يومًا دون حامية. وبعد 720 يومًا تندمج فلا تتمرد وتدفع 10%. تفوق بأربعة أساطيل يضيف نقطة هجوم. ضم الدول يجلب عقوبات من القوى الكبرى، وتُرفع بعد سنتين دون ضم جديد.')}</small></p>
       </section>
       <MilitaryPanel date={date} countryId={countryId} countries={countries} />
       <Chart title="الإنفاق العسكري" dates={h.map((x) => x.date)} series={[{ label: 'الدفاع', values: h.map((x) => x.defense) }]} />

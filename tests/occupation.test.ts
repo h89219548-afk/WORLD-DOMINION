@@ -32,3 +32,11 @@ test('unguarded land revolts, guarded land does not', () => {
   expect(territory.ownerOf('b')).toBe('b');
   expect(territory.ownerOf('c')).toBe('a');
 });
+test('an unguarded province revolts, a guarded one stays', () => {
+  const o = new OccupationSystem();
+  territory.setRegion('country:DZA', 0, 'a'); territory.setRegion('country:TUN', 0, 'a');
+  military.recruit('a', [0, 0], 'country:TUN');
+  for (let i = 0; i < REVOLT_DAYS; i++) o.update();
+  expect(territory.regionOwner('country:DZA', 0)).toBe('country:DZA');
+  expect(territory.regionOwner('country:TUN', 0)).toBe('a');
+});

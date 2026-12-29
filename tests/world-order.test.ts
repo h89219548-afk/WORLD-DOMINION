@@ -3,7 +3,8 @@ import { diplomacy } from '../src/systems/diplomacy/DiplomacySystem';
 import { economy } from '../src/systems/economy/EconomySystem';
 import { military } from '../src/systems/military/MilitarySystem';
 import { territory } from '../src/systems/territory/TerritorySystem';
-import { WorldOrderSystem, AI_WAR_DAYS, FORGIVE_DAYS } from '../src/systems/territory/WorldOrderSystem';
+import { war } from '../src/systems/war/WarSystem';
+import { WorldOrderSystem, AI_WAR_DAYS, AI_STEP_DAYS, FORGIVE_DAYS } from '../src/systems/territory/WorldOrderSystem';
 import { OccupationSystem, INTEGRATE_DAYS } from '../src/systems/territory/OccupationSystem';
 
 beforeEach(() => {
@@ -41,4 +42,17 @@ test('guarded land is integrated and then no longer revolts', () => {
   military.dismiss('me', 'small');
   for (let i = 0; i < 400; i++) o.update();
   expect(territory.ownerOf('small')).toBe('me');
+});
+test('a computer war takes a country one province at a time', () => {
+  territory.resetState();
+  diplomacy.initializeCountries(['country:FRA', 'country:DZA']);
+  economy.customize('country:FRA', 1e8, 1e12); economy.customize('country:DZA', 1e6, 1e8);
+  const w = new WorldOrderSystem();
+  w.occupy = (attacker, target) => war.occupy(attacker, target) !== null;
+  w.centers = () => [{ id: 'country:FRA', center: [0, 0] }, { id: 'country:DZA', center: [1, 1] }];
+  for (let i = 0; i < AI_WAR_DAYS; i++) w.update();
+  expect(Object.values(territory.regions())).toEqual(['country:FRA']);
+  expect(territory.ownerOf('country:DZA')).toBe('country:DZA');
+  for (let i = 0; i < AI_STEP_DAYS; i++) w.update();
+  expect(Object.values(territory.regions())).toHaveLength(2);
 });

@@ -33,7 +33,9 @@ export function useEngine(repository: GeoRepository) {
     engine.register(military);
     engine.register(arsenal);
     occupation.player = () => engine.state.getState().player.activeCountryId;
+    occupation.revolted = (country, holder, name) => war.revolt(country, holder, name);
     engine.register(occupation);
+    worldOrder.occupy = (attacker, target) => war.occupy(attacker, target) !== null;
     worldOrder.player = occupation.player;
     worldOrder.centers = () => repository.view('country').all().flatMap((c) => { const center = CENTERS[c.id.slice(8)]; return center ? [{ id: c.id, center }] : []; });
     // Bigger populations field a bigger militia: 1 to 5.

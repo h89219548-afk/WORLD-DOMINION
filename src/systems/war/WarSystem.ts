@@ -131,6 +131,11 @@ export class WarSystem implements GameSystem {
     return true;
   }
 
+  /** A province the player held rose up and left. */
+  revolt(country: string, holder: string, name: string) {
+    if (holder === this.player()) { this.tell('province', country, 'ثارت واسترجعت محافظة', name); this.changed(); }
+  }
+
   /** Takes one province of `place` for `attacker`; the capital falls last. Returns its name. */
   occupy(attacker: string, place: string): string | null {
     const me = this.player();

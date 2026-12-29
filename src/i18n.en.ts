@@ -1804,4 +1804,5 @@ export const EN: Record<string, string> = {
   'الجنرال فارس': 'General Faris',
   'اللواء ناصر': 'Major General Nasser',
   'خليفة مؤقت': 'Interim successor',
+  'ثارت واسترجعت محافظة': 'revolted and took back the province of',
 };

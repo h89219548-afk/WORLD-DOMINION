@@ -10,6 +10,8 @@ const POWERS = 5;
 export const FORGIVE_DAYS = 720;
 /** Days between wars started by computer countries. */
 export const AI_WAR_DAYS = 360;
+/** Days between two provinces taken in a running campaign. */
+export const AI_STEP_DAYS = 90;
 
 /** The world answers conquest: sanctions, a harder defence, and wars the player does not start. */
 export class WorldOrderSystem implements GameSystem {
@@ -18,13 +20,15 @@ export class WorldOrderSystem implements GameSystem {
   private days = 0;
   private sanctions: [string, string][] = [];
   private last: Record<string, number> = {};
+  private campaign: { attacker: string; target: string } | null = null;
   /** Set by the composition root. */
+  occupy: (attacker: string, target: string) => boolean = (attacker, target) => territory.annex(target, attacker);
   player: () => string | null | undefined = () => undefined;
   centers: () => { id: string; center: Point }[] = () => [];
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.seen = 0; this.days = 0; this.sanctions = []; this.last = {}; }
+  resetState() { this.seen = 0; this.days = 0; this.sanctions = []; this.last = {}; this.campaign = null; }
 
   /** Extra defenders: up to 2 for the holder's alliances, up to 2 for alarm at a conqueror. */
   defenceBonus(holder: string): number {
@@ -56,7 +60,19 @@ export class WorldOrderSystem implements GameSystem {
     });
   }
 
-  /** A large power takes its nearest much smaller neighbour. */
+  /** One province per step, until the country falls or the war stops making sense. */
+  private advance() {
+    const c = this.campaign;
+    if (!c) return;
+    const me = this.player();
+    const over = c.attacker === me || c.target === me || territory.ownerOf(c.attacker) !== c.attacker || territory.ownerOf(c.target) !== c.target
+      || diplomacy.peaceful(c.attacker, c.target) || (!!me && diplomacy.peaceful(me, c.target))
+      // Never take over land the player or a third country already holds there.
+      || Object.entries(territory.regions()).some(([k, o]) => k.startsWith(`${c.target.slice(8)}:`) && o !== c.attacker);
+    if (over || !this.occupy(c.attacker, c.target) || territory.ownerOf(c.target) === c.attacker) this.campaign = null;
+  }
+
+  /** A large power starts taking its nearest much smaller neighbour, province by province. */
   private war() {
     const all = this.centers(), me = this.player();
     const free = (id: string) => id !== me && territory.ownerOf(id) === id;
@@ -73,21 +89,25 @@ export class WorldOrderSystem implements GameSystem {
     const target = all.filter((c) => c.id !== attacker && free(c.id) && !contested(c.id) && !territory.heldBy(c.id).length && people(c.id) > 0
       && people(c.id) * 5 < people(attacker) && !diplomacy.peaceful(attacker, c.id) && (!me || !diplomacy.peaceful(me, c.id)) && far(c.center) < 25)
       .sort((a, b) => far(a.center) - far(b.center))[0];
-    if (!target || !territory.annex(target.id, attacker)) return;
+    if (!target) return;
     military.recruit(attacker, home.center, target.id);
+    this.campaign = { attacker, target: target.id };
+    this.advance();
   }
 
   update() {
     this.days++;
-    if (this.days % AI_WAR_DAYS === 0) this.war();
+    if (this.campaign) { if (this.days % AI_STEP_DAYS === 0) this.advance(); }
+    else if (this.days % AI_WAR_DAYS === 0) this.war();
     this.react();
   }
 
-  saveState() { return { version: 1, seen: this.seen, days: this.days, sanctions: this.sanctions, last: this.last }; }
+  saveState() { return { version: 1, seen: this.seen, days: this.days, sanctions: this.sanctions, last: this.last, campaign: this.campaign }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; seen?: number; days?: number; sanctions?: [string, string][]; last?: Record<string, number> } | null;
+    const s = state as { version?: unknown; seen?: number; days?: number; sanctions?: [string, string][]; last?: Record<string, number>; campaign?: { attacker: string; target: string } | null } | null;
     if (s?.version !== 1 || !Array.isArray(s.sanctions)) throw new Error('Invalid world order state');
     this.seen = s.seen ?? 0; this.days = s.days ?? 0; this.sanctions = structuredClone(s.sanctions); this.last = { ...s.last };
+    this.campaign = s.campaign ? { ...s.campaign } : null;
   }
 }
 

@@ -1,6 +1,7 @@
 import type { GameSystem } from '../../core/types/system';
 import { economy } from '../economy/EconomySystem';
 import { military } from '../military/MilitarySystem';
+import { provincesOf } from '../war/geo';
 import { territory } from './TerritorySystem';
 
 /** Share of an occupied country's monthly GDP paid to its occupier. */
@@ -18,6 +19,9 @@ export class OccupationSystem implements GameSystem {
   private guarded: Record<string, number> = {};
   /** Set by the composition root: the player's country is freed by the player, not by this revolt. */
   player: () => string | null | undefined = () => undefined;
+
+  /** Set by the composition root: tells the player a province slipped away. */
+  revolted: (country: string, holder: string, name: string) => void = () => {};
 
   init() {}
   dispose() { this.resetState(); }
@@ -43,6 +47,25 @@ export class OccupationSystem implements GameSystem {
       }
       const s = economy.get(place);
       if (monthly && s) economy.transfer(place, owner, s.gdp.nominal * TRIBUTE * (done ? 2 : 1));
+    }
+    // Provinces of a country that has not fallen yet pay their share and need the same garrison.
+    for (const [region, owner] of Object.entries(territory.regions())) {
+      const [iso, index] = region.split(':'), place = `country:${iso}`;
+      // The player takes their own provinces back by fighting.
+      if (place === this.player()) continue;
+      const key = `${owner}@${region}`, guard = held.includes(`${owner}@${place}`), done = (this.guarded[key] ?? 0) >= INTEGRATE_DAYS;
+      if (guard || done) kept[key] = (this.guarded[key] ?? 0) + 1;
+      else {
+        const days = (this.unguarded[region] ?? 0) + 1;
+        if (days >= REVOLT_DAYS) {
+          territory.setRegion(place, Number(index), territory.ownerOf(place));
+          this.revolted(place, owner, provincesOf(place)[Number(index)]?.[0] ?? '');
+          continue;
+        }
+        next[region] = days;
+      }
+      const s = economy.get(place), parts = provincesOf(place).length;
+      if (monthly && s && parts) economy.transfer(place, owner, s.gdp.nominal * TRIBUTE * (done ? 2 : 1) / parts);
     }
     this.unguarded = next;
     this.guarded = kept;

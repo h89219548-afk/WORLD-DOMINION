@@ -1,5 +1,6 @@
 import type { GameSystem } from '../../core/types/system';
 import { territory } from '../territory/TerritorySystem';
+import { war } from '../war/WarSystem';
 import { military, type Point } from './MilitarySystem';
 import { difficulty, RIVALS } from './difficulty';
 
@@ -24,7 +25,7 @@ export class RivalSystem implements GameSystem {
     const rival = all.filter((c) => c.id !== me && territory.ownerOf(c.id) === c.id && !this.peaceful(c.id, me))
       .sort((a, b) => distance(a.center) - distance(b.center))[0];
     if (!rival) return;
-    if (military.attack(rival.id, me, me)) { territory.annex(me, rival.id); return; }
+    if (military.attack(rival.id, me, me)) { war.occupy(rival.id, me); return; }
     for (let i = 0; i < level.recruits; i++) military.recruit(rival.id, rival.center);
     if (difficulty() !== 'easy') this.arm(rival.id, this.turns / 12, level.recruits);
     const needed = military.all().filter((u) => u.owner === me && u.at === me && !u.to).length + level.margin;

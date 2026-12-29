@@ -1,3 +1,4 @@
+import { war } from '../../systems/war/WarSystem';
 import { useState } from 'react';
 import { number, percent, useLang } from '../../i18n';
 import { economy, population, unemploymentRate } from '../../systems/economy/EconomySystem';
@@ -96,7 +97,7 @@ export function CountryDossier({ id, playerId, nameOf, home, center, date = '' }
               {pact ? <span>{tr('بينكما اتفاق. انقضه من خانة الدبلوماسية قبل الهجوم.')}</span> : <div className="dossier-actions">
                 <button disabled={!home || !myGdp || army.length >= 10} onClick={() => { if (home && military.recruit(playerId, home)) { economy.applyPolicyEffects(playerId, {}, 0.001); say('جُنّدت وحدة'); } }}>{tr('جنّد وحدة')} <small><bdi>{army.length}</bdi>/10</small></button>
                 <button disabled={!center || !ready} onClick={() => { if (ready && center && military.move(ready.id, id, center)) say('تحركت وحدة'); }}>{tr('أرسل وحدة')}</button>
-                {risky('attack', tr('اهجم واحتل'), () => { if (military.attack(playerId, id, holder)) { territory.annex(id, playerId, date); say('انتصرت واحتللت الأرض'); } else say('قواتك لا تكفي. لازم تكون أكثر من الدفاع.'); })}
+                {risky('attack', tr('اهجم واحتل'), () => { if (military.attack(playerId, id, holder)) { war.occupy(playerId, id); say('انتصرت واحتللت الأرض'); } else say('قواتك لا تكفي. لازم تكون أكثر من الدفاع.'); })}
               </div>}
             </>}
           </div>

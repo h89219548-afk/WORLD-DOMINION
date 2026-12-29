@@ -9,10 +9,11 @@ import { military } from '../systems/military/MilitarySystem';
 import { politics } from '../systems/politics/PoliticalSystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
+import { war } from '../systems/war/WarSystem';
 import { territory } from '../systems/territory/TerritorySystem';
 import { trade } from '../systems/trade/TradeSystem';
 
-const STORES = { arsenal, chronicle, development, diplomacy, economy, intelligence, military, politics, power, security, territory, trade };
+const STORES = { arsenal, chronicle, development, diplomacy, economy, intelligence, military, politics, power, security, territory, trade, war };
 export type StoreName = keyof typeof STORES;
 
 /** Re-renders the caller only when one of the named systems changes. */

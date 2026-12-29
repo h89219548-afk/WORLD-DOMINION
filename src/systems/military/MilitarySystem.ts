@@ -69,7 +69,7 @@ export class MilitarySystem implements GameSystem {
 
   /** Defence is one militia plus the holder's units there. Winning costs as many units as the defence. */
   attack(owner: string, place: string, holder: string): boolean {
-    if (owner === holder) return false;
+    if (owner === holder || !this.hostile(owner, holder)) return false;
     const here = this.units.filter((u) => !u.to && u.at === place);
     const attackers = here.filter((u) => u.owner === owner);
     const defenders = here.filter((u) => u.owner === holder);
@@ -82,6 +82,9 @@ export class MilitarySystem implements GameSystem {
     this.changed();
     return true;
   }
+
+  /** Set by the composition root: whether these two may fight at all. */
+  hostile: (owner: string, holder: string) => boolean = () => true;
 
   /** Set by the composition root: extra attackers that better equipment is worth. */
   fireSupport: (owner: string, holder: string) => number = () => 0;

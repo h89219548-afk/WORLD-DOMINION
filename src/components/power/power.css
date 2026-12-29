@@ -11,3 +11,9 @@
 .ask div { display: flex; gap: 8px; }
 .ask button { flex: 1; min-height: 40px; border-radius: 6px; border: 1px solid #43564f; background: #33433f; color: inherit; font: inherit; }
 .ask button:first-child { background: #9dbf9e; color: #1d2a26; font-weight: 700; }
+.war-news { position: fixed; z-index: 45; top: 56px; left: 50%; transform: translateX(-50%); width: min(380px, 92vw); display: grid; gap: 6px; padding: 10px; border: 2px solid #c0503c; border-radius: 10px; background: #263330; color: #e6e8e1; box-shadow: 0 6px 20px #0009; }
+.war-news button { min-height: 36px; border-radius: 6px; border: 1px solid #43564f; background: #33433f; color: inherit; font: inherit; }
+.war-news .power-row button { flex: 1; }
+.war-news .danger { background: #8b3a32; }
+.hall .relation-row { display: flex; justify-content: space-between; gap: 8px; min-height: 36px; }
+.hall .relation-row[aria-pressed=true] { outline: 2px solid #9dbf9e; }

@@ -7,6 +7,7 @@ import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
+import { war } from '../systems/war/WarSystem';
 import { RivalSystem } from '../systems/military/RivalSystem';
 import { computeBounds } from '../geography';
 import { trade } from '../systems/trade/TradeSystem';
@@ -38,11 +39,15 @@ export function useEngine(repository: GeoRepository) {
       if (!c.geometry) { const center = CENTERS[c.id.slice(8)]; return center ? [{ id: c.id, center }] : []; }
       const [w, s, e, n] = computeBounds(c.geometry);
       return [{ id: c.id, center: [(w + e) / 2, (s + n) / 2] as [number, number] }];
-    }), (a, b) => diplomacy.peaceful(a, b) || power.isClient(b, a), (rival, years, amount) => arsenal.grant(rival, years, amount)));
+    }), (a) => !war.atWar(a), (rival, years, amount) => arsenal.grant(rival, years, amount)));
     power.player = () => engine.state.getState().player.activeCountryId;
     engine.register(power);
     security.player = power.player;
     engine.register(security);
+    war.player = power.player;
+    engine.register(war);
+    // Nothing is attacked without a war. Occupied land may always be fought over.
+    military.hostile = (a, b) => war.atWar(a) || war.atWar(b) || territory.ownerOf(a) !== a || territory.ownerOf(b) !== b;
     // Last, so it is restored after the systems whose changes it records.
     chronicle.player = () => engine.state.getState().player.activeCountryId;
     engine.register(chronicle);

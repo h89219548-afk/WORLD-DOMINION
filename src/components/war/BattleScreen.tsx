@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { military } from '../../systems/military/MilitarySystem';
-import { security } from '../../systems/security/SecuritySystem';
+import { war } from '../../systems/war/WarSystem';
+import { provincesOf } from '../../systems/war/geo';
 import { territory } from '../../systems/territory/TerritorySystem';
 import { economy } from '../../systems/economy/EconomySystem';
-import { diplomacy } from '../../systems/diplomacy/DiplomacySystem';
 import { useSystems } from '../../ui/store';
 import '../politics/parliament-hall.css';
 import './battle.css';
@@ -19,19 +19,22 @@ const Tank = ({ x, y, flip, dead }: { x: number; y: number; flip?: boolean; dead
 
 /** A button on the map for every place where the player's units face another holder, and the battle screen it opens. */
 export function BattleScreen({ playerId, date, home, nameOf }: Props) {
-  useSystems('military', 'territory', 'diplomacy', 'security');
+  useSystems('military', 'territory', 'war');
   const { tr } = useLang();
   const [open, setOpen] = useState<string>();
-  const [won, setWon] = useState<{ place: string; holder: string; mine: number; theirs: number; lost: number }>();
+  const [won, setWon] = useState<{ place: string; holder: string; mine: number; theirs: number; lost: number; taken: string }>();
   const ours = territory.ownerOf(playerId);
   const occupied = ours !== playerId;
   const [exile, setExile] = useState(false);
   const still = military.all().filter((u) => !u.to);
   const fronts = [...new Set(still.filter((u) => u.owner === playerId).map((u) => u.at))]
-    .filter((id) => id !== playerId && !security.hasBase(playerId, id) && territory.ownerOf(id) !== ours && !diplomacy.peaceful(playerId, territory.ownerOf(id)));
+    .filter((id) => id !== playerId && territory.ownerOf(id) !== ours && war.atWar(territory.ownerOf(id)));
+  // Provinces of yours in enemy hands can be taken back.
+  const invader = provincesOf(playerId).map((_, i) => territory.regionOwner(playerId, i)).find((o) => o !== ours && war.atWar(o));
+  if (invader && !occupied && still.some((u) => u.owner === playerId && u.at === playerId)) fronts.unshift(playerId);
 
   const place = won?.place ?? (open && fronts.includes(open) ? open : undefined);
-  const holder = won?.holder ?? (place ? territory.ownerOf(place) : '');
+  const holder = won?.holder ?? (place === playerId ? invader ?? '' : place ? territory.ownerOf(place) : '');
   const mine = won?.mine ?? still.filter((u) => u.owner === playerId && u.at === place).length;
   const theirs = won?.theirs ?? 1 + still.filter((u) => u.owner === holder && u.at === place).length;
   const support = Math.max(0, Math.floor((military.forces(playerId).air - military.forces(holder).air) / 2)) + military.fireSupport(playerId, holder);
@@ -42,8 +45,8 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
 
   const attack = () => {
     if (!place || !military.attack(playerId, place, holder)) return;
-    territory.annex(place, playerId, date);
-    setWon({ place, holder, mine, theirs, lost: Math.min(mine, theirs) });
+    const taken = war.occupy(playerId, place) ?? '';
+    setWon({ place, holder, mine, theirs, lost: Math.min(mine, theirs), taken });
   };
   const retreat = () => {
     if (home) military.all().filter((u) => u.owner === playerId && !u.to && u.at === place).forEach((u) => military.move(u.id, playerId, home));
@@ -70,7 +73,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
     </div></div>;
 
   return <>
-    {!place && fronts.length + threats.length > 0 && <div className="battle-calls">{threats.map((id) => <p key={id} role="alert">{tr('خطر على أرضك من')}: {nameOf(id)}</p>)}{fronts.map((id) => <button key={id} onClick={() => setOpen(id)}>{tr('معركة')}: {nameOf(id)}</button>)}</div>}
+    {!place && fronts.length + threats.filter((id) => war.atWar(id)).length > 0 && <div className="battle-calls">{threats.filter((id) => war.atWar(id)).map((id) => <p key={id} role="alert">{tr('خطر على أرضك من')}: {nameOf(id)}</p>)}{fronts.map((id) => <button key={id} onClick={() => setOpen(id)}>{tr('معركة')}: {nameOf(id)}</button>)}</div>}
     {place && <div className="battle" role="dialog" aria-modal="true" aria-label={tr('ساحة المعركة')}>
       <div className="hall">
         <b>{tr('ساحة المعركة')}: {nameOf(place)}</b>
@@ -83,7 +86,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
         </svg>
         <div className="battle-score"><span>{tr('قواتك')}: <bdi>{mine}</bdi>{support > 0 && <> +<bdi>{support}</bdi></>}</span><span>{nameOf(holder)}: <bdi>{theirs}</bdi></span></div>
         {won ? <>
-          <p className="hall-result" role="status">{tr('انتصرت واحتللت الأرض')} · {tr('خسائرك')}: <bdi>{won.lost}</bdi></p>
+          <p className="hall-result" role="status">{tr('انتصرت واحتللت محافظة')} {won.taken} · {tr('خسائرك')}: <bdi>{won.lost}</bdi></p>
           <button className="primary" onClick={close}>{tr('إغلاق')}</button>
         </> : <>
           {!enough && <p className="hall-result">{tr('قواتك لا تكفي. لازم تكون أكثر من الدفاع.')}</p>}

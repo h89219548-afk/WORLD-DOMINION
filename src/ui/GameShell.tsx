@@ -33,6 +33,8 @@ import { StartMenu } from '../components/menu/StartMenu';
 import { PowerPanel } from '../components/power/PowerPanel';
 import { PlotAlert } from '../components/power/PlotAlert';
 import { SecurityPanel } from '../components/security/SecurityPanel';
+import { Relations } from '../components/war/Relations';
+import { WarAlert } from '../components/war/WarAlert';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
 import { BattleScreen } from '../components/war/BattleScreen';
@@ -94,7 +96,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       military: military.saveState(), diplomacy: diplomacy.saveState(), trade: trade.saveState(),
       infrastructure: development.saveState(), development: development.saveState(), political: politics.saveState?.() ?? null,
       strategic: { date: engine.state.getState().clock.date, playerId: player.activeCountryId,
-        owners: territory.saveState().owners, units: military.all(), forces: Object.fromEntries(military.owners().map(id => [id, military.forces(id)])),
+        owners: territory.saveState().owners, regions: Object.fromEntries(Object.entries(territory.regions()).map(([k, v]) => [k, v.slice(8)])), units: military.all(), forces: Object.fromEntries(military.owners().map(id => [id, military.forces(id)])),
         relations: Object.fromEntries([...geography.view('country').all()].map(a => [a.id, Object.fromEntries([...geography.view('country').all()].filter(b=>b.id!==a.id).map(b=>[b.id,diplomacy.get(a.id,b.id)]))])),
         tradeDeals: trade.all(), projects: development.saveState(),
         infrastructureLevels: Object.fromEntries([...geography.view('country').all(), ...geography.view('territory').all()].map(c => [c.id, Object.fromEntries(['roads','rail','ports','airports','power','industrial','urban'].map(k => [k,development.level(c.id,k)]))])) },
@@ -117,7 +119,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       const current = territory.saveState().owners;
       if (Object.keys(owners).length === Object.keys(current).length && Object.entries(owners).every(([id, owner]) => current[id] === owner)) return;
       try {
-        territory.loadState({ version: 1, owners, log: territory.events() });
+        territory.loadState({ version: 1, owners, log: territory.events(), regions: territory.regions() });
         // The game simulation is authoritative for economy, military, diplomacy,
         // trade and development. The map may cache these snapshots for display,
         // but importing a whole stale snapshot here can roll back newer game state.
@@ -256,7 +258,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'population': return <Population {...econ} />;
       case 'resources': return <Resources {...econ} />;
       case 'military': return <Military countryId={playerId} countries={countries} date={clock.date} />;
-      case 'diplomacy': return <Diplomacy countryId={playerId} countries={countries} date={clock.date} />;
+      case 'diplomacy': return <><Relations countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} /><Diplomacy countryId={playerId} countries={countries} date={clock.date} /></>;
       case 'intelligence': return <Intelligence countryId={playerId} countries={countries} />;
       case 'infrastructure': return <><Projects countryId={playerId} group="infrastructure" /><InfrastructureScreen countryId={playerId} /></>;
       case 'arsenal': return <WarTree countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} />;
@@ -310,6 +312,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       <main className="shell__stage" key="stage">
         <iframe key={lang} ref={strategicMapFrame} className="shell__map" title={tr('WORLD DOMINION MAP V17 — متزامنة مع المحاكاة')}
           src={`${import.meta.env.BASE_URL}strategic-map-v17/world-dominion-map.html`} />
+        {playerId && !menu && <WarAlert countryId={playerId} nameOf={nameOf} onNews={() => engine.pause()} />}
         {playerId && <PlotAlert countryId={playerId} />}
         {playerId && <BattleScreen playerId={playerId} date={clock.date} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />}
         {loaded === 'error' && <p className="shell__alert" role="alert">{tr('تعذّر تحميل بيانات الدول')} <button onClick={() => { setLoaded('loading'); void load(); }}>{tr('إعادة المحاولة')}</button></p>}

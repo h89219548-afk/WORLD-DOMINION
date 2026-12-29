@@ -1,3 +1,4 @@
+import { war } from '../../systems/war/WarSystem';
 import { CountrySelect, type CountryOption } from '../common/CountrySelect';
 import { useLang } from '../../i18n';
 import { useState, useSyncExternalStore } from 'react';
@@ -35,7 +36,7 @@ export function MilitaryPanel({ countryId, countries, date }: { date: string; co
           const mine = military.all().filter((u) => u.owner === countryId && !u.to && u.at === id).length;
           const defence = 1 + military.all().filter((u) => u.owner === holder && !u.to && u.at === id).length;
           return <p className="row-card" key={id}>{find(id)?.name ?? id}: {tr('قواتك')} {mine} · {tr('الدفاع')} {defence}
-            <button disabled={mine <= defence} onClick={() => { if (military.attack(countryId, id, holder)) territory.annex(id, countryId, date); }}>{tr('احتل')}</button></p>;
+            <button disabled={mine <= defence} onClick={() => { if (military.attack(countryId, id, holder)) war.occupy(countryId, id); }}>{tr('احتل')}</button></p>;
         })}
     </section>
   );

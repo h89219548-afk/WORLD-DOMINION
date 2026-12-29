@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLang } from '../../i18n';
-import { DICTATOR_LOYALTY, MAX_GUARD, OPS, power, type Op } from '../../systems/power/PowerSystem';
+import { DICTATOR_LOYALTY, MAX_GUARD, OPS, power, RULE_AT, UNION_APPROVAL, UNION_AT, type Op } from '../../systems/power/PowerSystem';
+import { faithOf, UNION_NAME } from '../../systems/power/faith';
 import { politics } from '../../systems/politics/PoliticalSystem';
 import { useSystems } from '../../ui/store';
 import { ask } from '../../ui/ask';
@@ -17,6 +18,9 @@ export function PowerPanel({ countryId, countries }: { countryId: string; countr
   const r = power.of(countryId);
   const s = politics.get(countryId);
   const approval = Math.round(s?.government.approval ?? 50);
+  const faith = faithOf(countryId);
+  const [guest, setGuest] = useState('');
+  const devotion = Math.round(power.devotion(countryId));
   const bar = (title: string, value: number) => <label>{tr(title)} <bdi>{value}%</bdi><progress max={100} value={value} /></label>;
   const confirmed = (message: string, run: () => unknown) => () => void ask(tr(message), tr('نعم'), tr('إلغاء')).then((ok) => { if (ok) run(); });
 
@@ -43,6 +47,26 @@ export function PowerPanel({ countryId, countries }: { countryId: string; countr
         </div>
         <small>{tr('حكم الفرد يحتاج ولاء جيش')} <bdi>{DICTATOR_LOYALTY}%</bdi>.</small>
       </div>
+      {faith && <div className="hall-card">
+        <b>{tr('الدين والدولة')}</b>
+        {bar('نفوذ المؤسسات الدينية', devotion)}
+        <div className="power-row">
+          <button onClick={() => power.fundFaith(countryId)}>{tr('ادعم المؤسسات الدينية')}</button>
+          <button disabled={!!r.members} onClick={confirmed('فصل الدين عن الحكم يغضب جزءًا من الشعب. متابعة؟', () => power.secularize(countryId))}>{tr('فصل الدين عن الحكم')}</button>
+          <button disabled={r.religious || devotion < RULE_AT} onClick={confirmed('تسليم الحكم للتيار الديني يقلق الجيش. متابعة؟', () => power.religiousRule(countryId))}>{tr('سلّم الحكم للتيار الديني')}</button>
+          {!r.members && <button className="primary" disabled={!r.religious || devotion < UNION_AT || approval < UNION_APPROVAL} onClick={confirmed('إعلان الاتحاد الديني. متابعة؟', () => power.declareUnion(countryId))}>{tr('أعلن')} {tr(UNION_NAME[faith])}</button>}
+        </div>
+        {!r.members ? <small>{tr('التيار الديني يحتاج نفوذ')} <bdi>{RULE_AT}%</bdi>. {tr('الإعلان يحتاج حكمًا دينيًا ونفوذ')} <bdi>{UNION_AT}%</bdi> {tr('ورضا')} <bdi>{UNION_APPROVAL}%</bdi>.</small> : <>
+          <b>{tr(UNION_NAME[faith])}: <bdi>{r.members.length + 1}</bdi> {tr('دولة')}</b>
+          {r.members.length > 0 && <small>{r.members.map((id) => countries.find((c) => c.id === id)?.name ?? id).join('، ')}</small>}
+          <select value={guest} onChange={(e) => setGuest(e.target.value)}>
+            <option value="">{tr('ادعُ دولة للانضمام')}</option>
+            {countries.filter((c) => c.id !== countryId && faithOf(c.id) === faith && !power.isClient(countryId, c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {guest && <button onClick={() => { const result = power.invite(countryId, guest); setNote(result === 'joined' ? 'قبلت الدعوة' : result === 'refused' ? 'رفضت الدعوة' : 'انتظر قبل دعوتها من جديد'); }}>{tr('أرسل الدعوة')}</button>}
+          {note && <small role="status">{tr(note)}</small>}
+        </>}
+      </div>}
       <div className="hall-card">
         <b>{tr('عمليات سرية')}</b>
         <select value={target} onChange={(e) => { setTarget(e.target.value); setNote(''); }}>

@@ -3,6 +3,7 @@ import type { ClockSnapshot } from '../../core/time/GameClock';
 import { diplomacy } from '../diplomacy/DiplomacySystem';
 import { economy } from '../economy/EconomySystem';
 import { intelligence } from '../intelligence/IntelligenceSystem';
+import { faithOf, UNION_NAME } from './faith';
 import { military } from '../military/MilitarySystem';
 import { politics } from '../politics/PoliticalSystem';
 import { clamp, seededUnit, type GovernmentType } from '../politics/model';
@@ -15,6 +16,7 @@ export const OPS = {
 } as const;
 export type Op = keyof typeof OPS;
 export const PAY_COST = 0.003, GUARD_COST = 0.002, MAX_GUARD = 3, OP_COOLDOWN = 90, DICTATOR_LOYALTY = 60;
+export const FAITH_COST = 0.002, RULE_AT = 50, UNION_AT = 70, UNION_APPROVAL = 55;
 const GENERALS = ['اللواء سليم', 'العقيد مراد', 'الجنرال فارس', 'اللواء ناصر'];
 
 export interface Regime {
@@ -23,6 +25,10 @@ export interface Regime {
   previous?: GovernmentType;
   /** A coup being prepared. It succeeds if it is not answered within a month. */
   plot?: number;
+  /** Weight of religious institutions, 0–100. */
+  devotion?: number; religious?: boolean;
+  /** Set once a religious union is declared; holds the countries that joined. */
+  members?: string[];
   clients: string[]; opDay: Record<string, number>; log: { date: string; text: string }[];
 }
 const fresh = (): Regime => ({ loyalty: 65, guard: 0, clients: [], opDay: {}, log: [] });
@@ -40,7 +46,43 @@ export class PowerSystem implements GameSystem {
   dispose() { this.resetState(); }
   resetState() { this.states = {}; this.changed(); }
   of(country: string): Regime { return this.states[country] ?? fresh(); }
-  isClient(country: string, other: string) { return this.of(country).clients.includes(other); }
+  isClient(country: string, other: string) { const r = this.of(country); return r.clients.includes(other) || !!r.members?.includes(other); }
+  devotion(country: string) { return this.of(country).devotion ?? 30; }
+
+  fundFaith(country: string) {
+    if (!faithOf(country) || !economy.charge(country, FAITH_COST)) return false;
+    this.edit(country, (r) => { r.devotion = clamp((r.devotion ?? 30) + 10); }, 'دعمت المؤسسات الدينية');
+    this.shift(country, 1);
+    return true;
+  }
+  secularize(country: string) {
+    if (!faithOf(country) || this.of(country).members) return false;
+    this.edit(country, (r) => { r.devotion = clamp((r.devotion ?? 30) - 15); delete r.religious; }, 'فصلت مؤسسات الدين عن الحكم');
+    this.shift(country, this.devotion(country) > RULE_AT ? -6 : -2);
+    return true;
+  }
+  religiousRule(country: string) {
+    if (!faithOf(country) || this.of(country).religious || this.devotion(country) < RULE_AT) return false;
+    this.edit(country, (r) => { r.religious = true; r.loyalty = clamp(r.loyalty - 8); }, 'سلمت الحكم للتيار الديني');
+    return true;
+  }
+  declareUnion(country: string) {
+    const faith = faithOf(country), r = this.of(country);
+    if (!faith || r.members || !r.religious || this.devotion(country) < UNION_AT || this.gov(country).government.approval < UNION_APPROVAL) return false;
+    this.edit(country, (x) => { x.members = []; }, `أعلنت قيام ${UNION_NAME[faith]}`);
+    return true;
+  }
+  /** Asks a country of the same tradition to join. It decides from its relation with you and your weight. */
+  invite(country: string, target: string): 'joined' | 'refused' | 'blocked' {
+    const r = this.of(country), last = r.opDay[`invite:${target}`];
+    if (!r.members || target === country || faithOf(target) !== faithOf(country) || this.isClient(country, target) || (last !== undefined && this.day - last < OP_COOLDOWN)) return 'blocked';
+    const relation = diplomacy.get(country, target);
+    const chance = 0.15 + (this.devotion(country) - UNION_AT) / 100 + relation.score / 200;
+    const joined = relation.status !== 'severed' && seededUnit(`${country}:${target}:join:${this.day}`) < chance;
+    const day = this.day;
+    this.edit(country, (x) => { x.opDay[`invite:${target}`] = day; if (joined) x.members!.push(target); }, joined ? 'انضمت دولة جديدة إلى الاتحاد' : 'رُفضت دعوة الانضمام');
+    return joined ? 'joined' : 'refused';
+  }
   private edit(country: string, change: (r: Regime) => void, text?: string) {
     const r = structuredClone(this.of(country));
     change(r);
@@ -117,7 +159,7 @@ export class PowerSystem implements GameSystem {
     politics.configureGovernment(country, { type: 'military', headOfState: general, approval: 35 });
     economy.charge(country, 0.02);
     military.destroy(country, 2);
-    this.edit(country, (r) => { delete r.plot; r.previous = previous; r.loyalty = 55; r.guard = 0; }, `نجح الانقلاب: ${general} استولى على السلطة`);
+    this.edit(country, (r) => { delete r.plot; delete r.religious; delete r.members; r.previous = previous; r.loyalty = 55; r.guard = 0; }, `نجح الانقلاب: ${general} استولى على السلطة`);
   }
 
   /** What stops an operation, or null. */
@@ -164,7 +206,8 @@ export class PowerSystem implements GameSystem {
     const loyalty = clamp(r.loyalty + (approval - r.loyalty) * 0.08 - (r.previous ? 1 : 0));
     const risk = (loyalty < 40 ? 0.15 : 0) + (approval < 30 ? 0.1 : 0) + (r.previous && approval < 45 ? 0.1 : 0) - r.guard * 0.05;
     const plot = seededUnit(`${me}:${day}:plot`) < risk;
-    this.edit(me, (x) => { x.loyalty = loyalty; if (plot) x.plot = day; }, plot ? 'المخابرات: ضباط يحضّرون لانقلاب' : undefined);
+    if (r.religious && this.devotion(me) >= RULE_AT) this.shift(me, 0.5);
+    this.edit(me, (x) => { x.devotion = clamp(this.devotion(me) - (x.religious ? 0 : 1)); x.loyalty = loyalty; if (plot) x.plot = day; }, plot ? 'المخابرات: ضباط يحضّرون لانقلاب' : undefined);
   }
 
   saveState() { return { version: 1, day: this.day, date: this.date, states: this.states }; }

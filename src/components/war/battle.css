@@ -1,0 +1,14 @@
+.battle-calls { position: absolute; z-index: 4; inset-inline-start: 8px; top: 44px; display: grid; gap: 4px; }
+.battle-calls button { background: #6e4640; border-color: #c0604a; font-weight: 700; }
+.battle { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 8px; background: #101816d9; }
+.battle .hall { width: min(520px, 100%); max-height: 100%; overflow: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.battle .hall svg { width: 100%; max-height: 40dvh; }
+.battle-score, .battle-actions { display: flex; justify-content: space-between; gap: 6px; }
+.battle-actions button { flex: 1; }
+.battle-shot { opacity: 0; animation: shot .45s linear 2; }
+.battle-blast { opacity: 0; animation: blast .6s ease-out 2; transform-box: fill-box; transform-origin: center; }
+.battle-dead { animation: die .3s 1.5s forwards; }
+@keyframes shot { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(150px); } }
+@keyframes blast { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes die { to { opacity: .2; fill: #666; } }
+.battle-calls p { margin: 0; padding: 6px 10px; border-radius: 8px; background: #8a3b32; font-weight: 700; }

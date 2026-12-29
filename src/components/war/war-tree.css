@@ -1,0 +1,19 @@
+.hall.war { grid-template-columns: minmax(0, 1fr); }
+.war-head { display: flex; justify-content: space-between; gap: 6px; }
+.war-families, .war-tabs { display: flex; gap: 4px; overflow-x: auto; }
+.hall .war-families button, .hall .war-tabs button { flex: 1 0 auto; min-height: 34px; padding: 2px 10px; font-size: .78rem; }
+.hall .war-families button[aria-pressed=true], .hall .war-tabs button[aria-selected=true] { background: #9dbf9e; color: #1d2a26; font-weight: 700; }
+.war-tree { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.hall .war-node { position: relative; flex: 1 0 176px; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 4px; font-size: .72rem; background: #b9c4ab; color: #1d2a26; }
+.war-node .weapon-art { width: 168px; height: 88px; }
+.war-node + .war-node::before { content: ""; position: absolute; inset-inline-start: -12px; top: 50%; width: 12px; height: 2px; background: #9dbf9e; }
+.hall .war-node--done { border: 3px solid #e3b65c; }
+.hall .war-node--open { border: 3px dashed #2f5c3a; }
+.hall .war-node--busy { border: 3px dashed #c77b2b; }
+.hall .war-node--locked { filter: brightness(.6) saturate(.5); }
+.hall .war-node[aria-pressed=true] { outline: 3px solid #fff; }
+.war-card { justify-items: center; }
+.war-card .weapon-art { width: min(340px, 100%); height: auto; background: #b9c4ab; border-radius: 8px; }
+/* The war tree needs room: its drawer takes most of the screen. */
+.shell:not(.shell--mobile).shell--section:has(.hall.war) { --section: min(640px, 82vw); }
+

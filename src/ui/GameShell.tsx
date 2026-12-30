@@ -39,6 +39,7 @@ import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
 import { EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { PartyPicker, RivalryPanel } from '../components/rivalry/Rivalry';
+import { MediaPanel } from '../components/media/MediaPanel';
 import { ArmyCard, type ArmyTarget } from '../components/army/ArmyCard';
 import { artUrl } from '../components/army/icons';
 import { army, armyName, LAND } from '../systems/army/ArmySystem';
@@ -314,6 +315,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;
       case 'rivalry': return <RivalryPanel countryId={playerId} />;
+      case 'media': return <MediaPanel countryId={playerId} nameOf={nameOf} />;
       case 'goals': return <GoalsPanel countryId={playerId} />;
       case 'coldwar': return <ColdWarPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'statistics': return <><BudgetShares countryId={playerId} /><EconomyCharts countryId={playerId} /><WorldScreen countryId={playerId} countries={countries} /></>;

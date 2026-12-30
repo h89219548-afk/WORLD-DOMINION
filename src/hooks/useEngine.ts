@@ -7,6 +7,7 @@ import { nuclear } from '../systems/nuclear/NuclearSystem';
 import { coldWar } from '../systems/coldwar/ColdWarSystem';
 import { goals } from '../systems/goals/GoalsSystem';
 import { rivalry } from '../systems/rivalry/RivalrySystem';
+import { media } from '../systems/media/MediaSystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
@@ -78,6 +79,8 @@ export function useEngine(repository: GeoRepository) {
     rivalry.player = occupation.player;
     power.plotter = (country) => rivalry.plotter(country);
     engine.register(rivalry);
+    media.player = occupation.player;
+    engine.register(media);
     engine.register(development);
     engine.register(intelligence);
     military.upkeep = (owner, share) => { economy.charge(owner, share); };

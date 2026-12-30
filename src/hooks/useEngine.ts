@@ -5,6 +5,7 @@ import { intelligence } from '../systems/intelligence/IntelligenceSystem';
 import { chronicle } from '../systems/chronicle/ChronicleSystem';
 import { nuclear } from '../systems/nuclear/NuclearSystem';
 import { coldWar } from '../systems/coldwar/ColdWarSystem';
+import { goals } from '../systems/goals/GoalsSystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
@@ -71,6 +72,8 @@ export function useEngine(repository: GeoRepository) {
     engine.register(worldOrder);
     coldWar.player = occupation.player;
     engine.register(coldWar);
+    goals.player = occupation.player;
+    engine.register(goals);
     engine.register(development);
     engine.register(intelligence);
     military.upkeep = (owner, share) => { economy.charge(owner, share); };

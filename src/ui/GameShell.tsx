@@ -37,6 +37,7 @@ import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
 import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
+import { EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { ArmyCard, type ArmyTarget } from '../components/army/ArmyCard';
 import { artUrl } from '../components/army/icons';
 import { army, armyName, LAND } from '../systems/army/ArmySystem';
@@ -311,6 +312,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'technology': return <TechTree countryId={playerId} />;
       case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;
+      case 'goals': return <GoalsPanel countryId={playerId} />;
       case 'coldwar': return <ColdWarPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'statistics': return <><BudgetShares countryId={playerId} /><EconomyCharts countryId={playerId} /><WorldScreen countryId={playerId} countries={countries} /></>;
     }
@@ -359,6 +361,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
           src={`${import.meta.env.BASE_URL}strategic-map-v17/world-dominion-map.html`} />
         {playerId && !menu && <WarAlert countryId={playerId} nameOf={nameOf} onNews={() => engine.pause()} />}
         {playerId && <PlotAlert countryId={playerId} />}
+        {playerId && !menu && <EndingAlert onEnding={() => engine.pause()} />}
         {playerId && <BattleScreen playerId={playerId} date={clock.date} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />}
         {playerId && armyCard && <ArmyCard countryId={playerId} target={armyCard} nameOf={nameOf} onPick={setArmyCard} onMove={moveArmy} onClose={() => setArmyCard(null)} />}
         {loaded === 'error' && <p className="shell__alert" role="alert">{tr('تعذّر تحميل بيانات الدول')} <button onClick={() => { setLoaded('loading'); void load(); }}>{tr('إعادة المحاولة')}</button></p>}

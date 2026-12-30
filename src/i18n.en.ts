@@ -1934,4 +1934,8 @@ export const EN: Record<string, string> = {
   'استطلاع: الغضب يتزايد في الشارع': 'Poll: anger grows in the street',
   'الصحافة تكشف فضيحة فساد في الحكومة': 'The press uncovers a government corruption scandal',
   'إشاعات تنتشر رغم الرقابة': 'Rumours spread despite censorship',
+  'الصوت': 'Sound',
+  'الموسيقى': 'Music',
+  'المؤثرات': 'Effects',
+  'مفعّلة': 'on',
 };

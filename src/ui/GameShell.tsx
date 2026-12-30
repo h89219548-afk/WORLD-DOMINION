@@ -40,6 +40,7 @@ import { NuclearPanel } from '../components/war/NuclearPanel';
 import { EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { PartyPicker, RivalryPanel } from '../components/rivalry/Rivalry';
 import { MediaPanel } from '../components/media/MediaPanel';
+import { SoundSettings, useGameSound } from '../components/menu/SoundSettings';
 import { ArmyCard, type ArmyTarget } from '../components/army/ArmyCard';
 import { artUrl } from '../components/army/icons';
 import { army, armyName, LAND } from '../systems/army/ArmySystem';
@@ -69,6 +70,7 @@ type Sheet = 'menu' | 'section' | 'country' | 'events';
 export function GameShell({ geography, engine, active, selection, saves, clock, player }: Props) {
   const { tr, lang, next, toggle } = useLang();
   useSystems('chronicle');
+  useGameSound(player.activeCountryId);
   const mobile = useMedia(MOBILE);
   const [selectedId, setSelectedId] = useState<string>();
   const onCountriesLoaded = useCallback(() => {}, []);
@@ -289,6 +291,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
     if (!section) return null;
     if (section === 'settings') return <>
       <section className="card"><h2>{tr('اللغة')}</h2><button onClick={toggle} lang={next === 'EN' ? 'en' : 'ar'}>{next === 'EN' ? 'English' : 'العربية'}</button></section>
+      <SoundSettings />
       <TimePanel engine={engine} clock={clock} />
       <SavePanel saves={saves} nameOf={savedName} canSave={!!playerId} onLoad={loadSave} />
       <p><small>{gameConfig.title} {gameConfig.version}</small></p>

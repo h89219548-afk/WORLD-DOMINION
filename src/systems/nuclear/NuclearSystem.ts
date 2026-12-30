@@ -3,7 +3,7 @@ import { diplomacy } from '../diplomacy/DiplomacySystem';
 import { economy } from '../economy/EconomySystem';
 
 /** Countries that start the game as nuclear powers. */
-const POWERS = ['US', 'RU', 'CN', 'FR', 'GB', 'IN', 'PK', 'KP', 'IL'];
+const POWERS = ['USA', 'RUS', 'CHN', 'FRA', 'GBR', 'IND', 'PAK', 'PRK', 'ISR'];
 /** Costs are shares of GDP. `anger` is what each power thinks of the step. */
 export const STEPS = [
   { name: 'برنامج البحث النووي', days: 120, cost: 0.008, anger: 0 },

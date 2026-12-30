@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { chronicle } from '../systems/chronicle/ChronicleSystem';
+import { coldWar } from '../systems/coldwar/ColdWarSystem';
 import { development } from '../systems/development/DevelopmentSystem';
 import { diplomacy } from '../systems/diplomacy/DiplomacySystem';
 import { economy } from '../systems/economy/EconomySystem';
@@ -14,7 +15,7 @@ import { war } from '../systems/war/WarSystem';
 import { territory } from '../systems/territory/TerritorySystem';
 import { trade } from '../systems/trade/TradeSystem';
 
-const STORES = { arsenal, chronicle, development, diplomacy, economy, intelligence, military, nuclear, politics, power, security, territory, trade, war };
+const STORES = { arsenal, chronicle, coldWar, development, diplomacy, economy, intelligence, military, nuclear, politics, power, security, territory, trade, war };
 export type StoreName = keyof typeof STORES;
 
 /** Re-renders the caller only when one of the named systems changes. */

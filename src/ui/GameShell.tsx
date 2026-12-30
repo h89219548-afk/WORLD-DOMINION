@@ -35,6 +35,7 @@ import { PlotAlert } from '../components/power/PlotAlert';
 import { SecurityPanel } from '../components/security/SecurityPanel';
 import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
+import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
@@ -268,6 +269,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'technology': return <TechTree countryId={playerId} />;
       case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;
+      case 'coldwar': return <ColdWarPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'statistics': return <><BudgetShares countryId={playerId} /><EconomyCharts countryId={playerId} /><WorldScreen countryId={playerId} countries={countries} /></>;
     }
   };

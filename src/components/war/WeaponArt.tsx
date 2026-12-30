@@ -1,112 +1,10 @@
 import type { ReactNode } from 'react';
+import { TankArt } from './TankArt';
 import type { Branch } from '../../systems/arsenal/weapons';
 
 /** Drawings made for this game from each type's main features. They are illustrations, not exact plans. */
 interface Props { branch: Branch; features?: string; colour?: string; tier?: number }
 const DARK = '#1c211d', EDGE = '#10140f';
-
-/** Side view: road wheels, running gear and turret outline differ per type. */
-interface TankShape { wheels: number; turret: string; gun?: number; deck?: number; soviet?: boolean; era?: boolean; rws?: boolean; drums?: boolean; slat?: boolean; rack?: boolean; sight?: number; thick?: boolean; smooth?: boolean }
-const DOME = 'M37 41C37 32 47 28.5 62 28.5S87 33 91 41Z';
-const M1 = 'M27 40L29 30L43 27H74L101 34L97 40Z';
-const LEO4 = 'M32 40L33 27.5H79L85 30V40Z';
-const LEO6 = 'M31 40L32 27.5H74L100 33.5L86 40Z';
-const TANKS: Record<string, TankShape> = {
-  t72: { wheels: 6, turret: DOME, soviet: true, era: true, drums: true },
-  t80: { wheels: 6, turret: 'M36 41C37 32 49 29 62 29S86 32 93 38L90 41Z', soviet: true, era: true, rws: true },
-  t90: { wheels: 6, turret: 'M31 41L33 31L47 28H72L93 35.5L88 41Z', soviet: true, era: true, rws: true, slat: true, sight: 66 },
-  t14: { wheels: 7, turret: 'M39 40L41 32L51 30L54 24H68L73 30L91 33L86 40Z', era: true, rws: true, slat: true, sight: 58, smooth: true },
-  m60: { wheels: 6, turret: 'M38 40C36 27 48 23.5 64 24.5L86 31L92 40Z', deck: 39, rack: true, sight: 56 },
-  sabra: { wheels: 6, turret: 'M33 40L36 26L58 24L96 33L92 40Z', deck: 39, rack: true, era: true, rws: true },
-  m1: { wheels: 7, turret: M1, deck: 40, rack: true },
-  m1a2: { wheels: 7, turret: M1, deck: 40, rack: true, rws: true, sight: 50, era: true },
-  leo1: { wheels: 7, turret: 'M39 40L42 30L56 27.5L78 30L91 40Z', rack: true, sight: 64 },
-  leo4: { wheels: 7, turret: LEO4, rack: true, sight: 66 },
-  leo6: { wheels: 7, turret: LEO6, gun: 146, rack: true, sight: 60 },
-  leo7: { wheels: 7, turret: LEO6, gun: 146, rack: true, sight: 60, rws: true, era: true },
-  kf51: { wheels: 7, turret: 'M29 40L31 29L45 25H70L102 34L90 40Z', gun: 145, rws: true, sight: 52, thick: true, era: true },
-  amx: { wheels: 5, turret: 'M41 40C42 31 52 27.5 64 28L88 34L86 40Z', sight: 56 },
-  leclerc: { wheels: 6, turret: 'M32 40V29L45 26.5H79L96 32V40Z', gun: 145, rack: true, sight: 68 },
-  xlr: { wheels: 6, turret: 'M29 40V29L45 26.5H79L98 32V40Z', gun: 145, rws: true, sight: 68, era: true, slat: true },
-  chieftain: { wheels: 6, turret: 'M37 40L45 29H66L99 37.5L93 40Z', gun: 144, rack: true, sight: 54 },
-  chal2: { wheels: 6, turret: 'M30 40L33 28H73L98 32.5L95 40Z', rack: true, sight: 58 },
-  chal3: { wheels: 6, turret: 'M28 40L32 27H72L101 33L94 40Z', gun: 145, rack: true, sight: 52, rws: true, era: true },
-  k1: { wheels: 6, turret: 'M34 40L38 29H73L95 34L90 40Z', rack: true, sight: 62 },
-  k2: { wheels: 6, turret: 'M28 40L33 29L48 27H80L102 34.5L95 40Z', gun: 146, rack: true, sight: 62, rws: true, era: true },
-  altay: { wheels: 7, turret: 'M28 40L33 28L48 26.5H80L100 34L95 40Z', gun: 145, rack: true, sight: 60, rws: true, era: true },
-  zt15: { wheels: 5, turret: 'M40 40L43 30H72L90 35L86 40Z', rws: true, rack: true },
-  zt96: { wheels: 6, turret: 'M36 40L38 30H72L92 34V40Z', soviet: true, era: true, drums: true },
-  zt99: { wheels: 6, turret: 'M30 40L33 30L48 27.5H72L100 36L86 40Z', gun: 145, soviet: true, era: true, rws: true, sight: 58 },
-  zulf: { wheels: 6, turret: 'M35 40V28H76L90 33V40Z', rack: true, sight: 60 },
-  karrar: { wheels: 6, turret: 'M31 40L33 30L47 27.5H72L97 35L89 40Z', soviet: true, era: true, rws: true, slat: true, sight: 64 },
-};
-
-function Tank({ f, c }: { f: string[]; c: string }) {
-  const t = TANKS[f[0] ?? ''] ?? TANKS.t72!;
-  const deck = t.deck ?? (t.soviet ? 41.5 : 40.5), lift = deck - 41;
-  const gunY = (t.turret === DOME || t.soviet ? 34.5 : 33.5) + lift;
-  const step = 80 / t.wheels, r = Math.min(t.soviet ? 6.6 : 6, step / 2 - .2);
-  const gy = t.turret === DOME || t.soviet ? 34.5 : 33.5, end = t.gun ?? 141, w = t.thick ? 3.8 : 2.8;
-  const tiles = (x: number, y: number, n: number) => Array.from({ length: n }, (_, i) => <path key={`${x}-${i}`} d={`M${x + i * 6.2} ${y}h5.2l1.3 4.2h-5.2z`} fill={c} />);
-  return <g stroke={EDGE} strokeWidth=".6" strokeLinejoin="round" strokeLinecap="round">
-    <ellipse cx="62" cy="66.5" rx="60" ry="2.2" fill="#000" opacity=".22" stroke="none" />
-    {/* track, its links, sprocket (rear), idler (front) and road wheels */}
-    <path d="M14 47H108C119 48 118 56 110 58L101 64Q99 66 95 66H27Q23 66 21 64L11 59C4 55 6 48 14 47Z" fill="#23261f" />
-    <path d="M14 48.5H108C116 49 116 55 109 57L100 63.5Q98 64.5 95 64.5H27Q24 64.5 22 63L12 58C7 55 8 49 14 48.5Z" fill="none" stroke="#6b6f63" strokeWidth="1.6" strokeDasharray="1.2 1.6" />
-    {[[14, 53.5, 4.6], [108, 52.5, 4.2]].map(([x, y, k]) => <g key={x}><circle cx={x} cy={y} r={k} fill={c} /><circle cx={x} cy={y} r={k! * .5} fill="none" stroke={EDGE} strokeDasharray="1 1" /></g>)}
-    {Array.from({ length: t.wheels }, (_, i) => { const x = 22 + step * (i + .5); return <g key={i}><circle cx={x} cy={64 - r} r={r} fill="#15170f" /><circle cx={x} cy={64 - r} r={r - 1.3} fill={c} /><circle cx={x} cy={64 - r} r={r * .45} fill="none" /><circle cx={x} cy={64 - r} r="1" fill={DARK} />{[0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={x + Math.cos(k * 1.047) * r * .62} cy={64 - r + Math.sin(k * 1.047) * r * .62} r=".45" fill={DARK} stroke="none" />)}<path d={`M${x - r + 2} ${64 - r - 1.500}a${r - 1.500} ${r - 1.500} 0 0 1 ${r - 2} ${-(r - 3.500)}`} fill="none" stroke="#fff" opacity=".35" /></g>; })}
-    {/* hull: sloped glacis at the front */}
-    <path d={`M8 50L9 ${deck + 1}L22 ${deck - 1}H92L114 ${deck + 6}L111 50Z`} fill={c} />
-    <path d={`M9 ${deck + 4}H110`} fill="none" opacity=".5" />
-    {/* side skirts */}
-    <path d={t.soviet ? 'M12 48H109V52.5q-6 3-12 0t-12 0-12 0-12 0-12 0-12 0-12 0-13 0z' : 'M12 48H109L107 54.5H16z'} fill={c} />
-    <path d="M12 48H109V50H12z" fill="#000" opacity=".3" stroke="none" />
-    {[28, 43, 58, 73, 88].map((x) => <path key={x} d={`M${x} 48.5v${t.soviet ? 4 : 6}`} fill="none" />)}
-    {t.drums && [9, 17].map((x) => <g key={x}><rect x={x} y={deck - 6} width="7.5" height="5.5" rx="2" fill={c} /><path d={`M${x + 2} ${deck - 6}v5.5M${x + 5.5} ${deck - 6}v5.5`} /></g>)}
-    {!t.drums && <path d={`M14 ${deck - 1}h12l2-2.5H17zM10 ${deck + 2}h7v4h-7z`} fill={c} />}
-    {/* gun: thermal sleeve, bore evacuator, muzzle */}
-    <g transform={`translate(0 ${lift})`}>
-      <path d={`M84 ${gy - 1}h10v${w + 2}H84z`} fill={c} />
-      <path d={`M92 ${gy}H${end}v${w}H92z`} fill={c} />
-      {!t.smooth && <rect x={(92 + end) / 2 - 3} y={gy - .9} width="10" height={w + 1.8} rx="1.2" fill={c} />}
-      <path d={`M100 ${gy}v${w}M${end - 9} ${gy}v${w}`} /><path d={`M${end - 2.5} ${gy - .5}h2.5v${w + 1}h-2.5z`} fill={DARK} />
-      {/* turret with light on top and shadow below */}
-      <path d={t.turret} fill={c} />
-      <path d={t.turret} fill="#fff" opacity=".08" stroke="none" />
-      <path d="M40 39H88v2H40z" fill="#000" opacity=".28" stroke="none" />
-      <path d="M44 31H72" fill="none" stroke="#fff" opacity=".3" />
-      <path d="M58 30v9M76 31l4 8" fill="none" opacity=".6" />
-      {/* cupola, hatch, smoke launchers, antenna */}
-      <path d="M48 29v-3q5-2 10 0v3z" fill={c} /><path d="M66 29q3-2.5 8 0z" fill={c} />
-      <path d="M71 33l4-1.5M74 35l4-1.5M77 37l4-1.5" stroke={DARK} strokeWidth="1.8" fill="none" />
-      <path d="M38 29L31 6" fill="none" strokeWidth=".5" />
-      {t.sight && <><path d={`M${t.sight} 28v-6h7v6z`} fill={c} /><path d={`M${t.sight + 4} 23.5h2v3h-2z`} fill="#7fb3c9" /></>}
-      {t.rws ? <><path d="M46 26v-5h8v5z" fill={c} /><path d="M54 22h13" stroke={DARK} strokeWidth="1.4" /></> : <path d="M52 26l1-4M49 22h15" stroke={DARK} strokeWidth="1.2" fill="none" />}
-      {t.rack && <path d="M31 31h-9v7h10M24 31v7M27 31v7M22 34.5h9" fill="none" />}
-      {t.slat && <path d="M33 30h-9v10h9M26 30v10M29 30v10M24 33h8M24 36.5h8" fill="none" />}
-      {t.era && (t.soviet ? tiles(65, 32.5, 3) : tiles(62, 34, 3))}
-    </g>
-    {t.era && t.soviet && tiles(91, deck + .5, 2)}
-    {/* light and shade, engine grille, exhaust, tools and lifting eyes */}
-    <path d={`M9 ${deck + 1}L22 ${deck - 1}H92L114 ${deck + 6}L92 ${deck + 1.500}H22z`} fill="#fff" opacity=".14" stroke="none" />
-    <path d="M10 46.500H111L111 50H9z" fill="#000" opacity=".28" stroke="none" />
-    <path d={`M24 ${deck + 1}v3M27 ${deck + 1}v3M30 ${deck + 1}v3M33 ${deck + 1}v3`} fill="none" />
-    <path d={`M5 ${deck + 2}h4v3H5z`} fill={DARK} />
-    <path d={`M42 ${deck + 2.500}h22M62 ${deck + 1}v3`} fill="none" stroke={DARK} strokeWidth="1" />
-    <circle cx="96" cy={deck + 3} r="1" fill="none" /><circle cx="111" cy={deck + 7} r="1.200" fill="none" />
-    {(f[0] === 'leo6' || f[0] === 'leo7' || f[0] === 'kf51') && <g transform={`translate(0 ${lift})`}><path d="M84 28.500L103 34L86 40L91 34Z" fill={c} /><path d="M84 28.500L103 34L91 34Z" fill="#fff" opacity=".18" stroke="none" /></g>}
-    {(f[0] === 'm1' || f[0] === 'm1a2') && <path d={`M34 ${33 + lift}h20v5H32zM78 ${28 + lift}l19 7-4 4z`} fill="none" opacity=".7" />}
-    {(f[0] === 'chal2' || f[0] === 'chal3' || f[0] === 'k2' || f[0] === 'altay') && <path d={`M80 ${28.500 + lift}l4 11M36 ${33 + lift}h18v6`} fill="none" opacity=".7" />}
-    <g transform={`translate(0 ${lift})`} fill={DARK} strokeWidth=".3">{[0, 1, 2, 3].map((i) => <circle key={i} cx={74 + i * 2.6} cy={32 + i * .9} r="1.100" />)}{[44, 56, 68].map((x) => <circle key={x} cx={x} cy="39" r=".5" />)}</g>
-    {/* headlight, tow hook and camouflage */}
-    <circle cx="103" cy={deck + 1} r="1.3" fill="#e8e2b8" />
-    <g stroke="none">
-      <path d={`M20 ${deck}q9 1 16 0q3 6-5 8q-9 1-11-8zM64 ${deck}q11-1 16 4q-2 5-9 4q-8-2-7-8zM95 ${deck + 3}l12 4-4 4q-8-1-8-8zM47 ${31 + lift}q9-4 15 1q1 6-7 7q-9-1-8-8zM76 ${32 + lift}q8 0 12 3l-6 4q-6-1-6-7z`} fill="#4d3b28" opacity=".55" />
-      <path d={`M36 ${deck + 1}q8 3 13 0q2 5-5 7q-7 0-8-7zM82 ${deck}q7 0 11 3l-7 3zM62 ${30 + lift}q8-2 12 2l-5 3q-6 0-7-5zM110 ${gunY}h9v2.800h-9zM126 ${gunY}h7v2.800h-7z`} fill="#161b12" opacity=".45" />
-      <path d={`M28 ${51}q8-2 12 3h-12zM58 49q9 0 12 5H60zM90 49q8 0 10 3l-6 3z`} fill="#4d3b28" opacity=".5" />
-    </g>
-  </g>;
-}
 
 /** Top view outlines: [x, half width] from nose (right) to tail, mirrored. */
 type P = [number, number];
@@ -467,6 +365,7 @@ function Drone({ f, c }: { f: string[]; c: string }) {
   </g>;
 }
 
+const Tank = ({ f, c }: { f: string[]; c: string }) => <TankArt id={f[0] ?? ''} c={c} />;
 const DRAW = { tank: Tank, air: Jet, navy: Ship, sub: Sub, artillery: Artillery, missile: Missile, defence: Defence, drone: Drone };
 
 export function WeaponArt({ branch, features = '', colour = 'currentColor', tier = 0 }: Props) {

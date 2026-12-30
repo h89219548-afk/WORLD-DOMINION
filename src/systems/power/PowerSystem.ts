@@ -103,6 +103,14 @@ export class PowerSystem implements GameSystem {
     this.edit(country, (r) => { r.guard++; }, 'دعّمت الحرس الرئاسي');
     return true;
   }
+  /** Set by the composition root: which general leads a coup. */
+  plotter: (country: string) => string | undefined = () => undefined;
+  /** Starts a plot against this country's government, unless one is running. */
+  startPlot(country: string) {
+    if (this.of(country).plot !== undefined) return false;
+    this.edit(country, (r) => { r.plot = this.day; }, 'المخابرات: ضباط يحضّرون لانقلاب');
+    return true;
+  }
   /** Suspends parliament and elections. Needs a loyal army. */
   takeOver(country: string) {
     const s = this.gov(country);
@@ -155,7 +163,7 @@ export class PowerSystem implements GameSystem {
   private overthrow(country: string) {
     const s = this.gov(country);
     const previous = this.of(country).previous ?? (s.government.type === 'military' ? undefined : s.government.type);
-    const general = GENERALS[this.day % GENERALS.length]!;
+    const general = this.plotter(country) ?? GENERALS[this.day % GENERALS.length]!;
     politics.configureGovernment(country, { type: 'military', headOfState: general, approval: 35 });
     economy.charge(country, 0.02);
     military.destroy(country, 2);

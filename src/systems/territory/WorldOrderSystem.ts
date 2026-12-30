@@ -1,6 +1,7 @@
 import type { GameSystem } from '../../core/types/system';
 import { diplomacy } from '../diplomacy/DiplomacySystem';
 import { economy, population } from '../economy/EconomySystem';
+import { nuclear } from '../nuclear/NuclearSystem';
 import { military, type Point } from '../military/MilitarySystem';
 import { territory } from './TerritorySystem';
 
@@ -86,7 +87,7 @@ export class WorldOrderSystem implements GameSystem {
     const home = all.find((c) => c.id === attacker);
     if (!home) return;
     const far = (p: Point) => Math.hypot(p[0] - home.center[0], p[1] - home.center[1]);
-    const target = all.filter((c) => c.id !== attacker && free(c.id) && !contested(c.id) && !territory.heldBy(c.id).length && people(c.id) > 0
+    const target = all.filter((c) => c.id !== attacker && free(c.id) && !contested(c.id) && !nuclear.deters(c.id, attacker) && !territory.heldBy(c.id).length && people(c.id) > 0
       && people(c.id) * 5 < people(attacker) && !diplomacy.peaceful(attacker, c.id) && (!me || !diplomacy.peaceful(me, c.id)) && far(c.center) < 25)
       .sort((a, b) => far(a.center) - far(b.center))[0];
     if (!target) return;

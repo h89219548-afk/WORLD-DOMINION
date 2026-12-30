@@ -3,6 +3,7 @@ import { diplomacy } from '../systems/diplomacy/DiplomacySystem';
 import { development } from '../systems/development/DevelopmentSystem';
 import { intelligence } from '../systems/intelligence/IntelligenceSystem';
 import { chronicle } from '../systems/chronicle/ChronicleSystem';
+import { nuclear } from '../systems/nuclear/NuclearSystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
@@ -52,6 +53,7 @@ export function useEngine(repository: GeoRepository) {
     military.fireSupport = (owner, holder) => arsenal.support(owner, holder);
     engine.register(trade);
     engine.register(diplomacy);
+    engine.register(nuclear);
     engine.register(worldOrder);
     engine.register(development);
     engine.register(intelligence);

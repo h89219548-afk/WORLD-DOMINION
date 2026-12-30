@@ -35,6 +35,7 @@ import { PlotAlert } from '../components/power/PlotAlert';
 import { SecurityPanel } from '../components/security/SecurityPanel';
 import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
+import { NuclearPanel } from '../components/war/NuclearPanel';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
 import { BattleScreen } from '../components/war/BattleScreen';
@@ -261,7 +262,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'diplomacy': return <><Relations countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} /><Diplomacy countryId={playerId} countries={countries} date={clock.date} /></>;
       case 'intelligence': return <Intelligence countryId={playerId} countries={countries} />;
       case 'infrastructure': return <><Projects countryId={playerId} group="infrastructure" /><InfrastructureScreen countryId={playerId} /></>;
-      case 'arsenal': return <WarTree countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} />;
+      case 'arsenal': return <><WarTree countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} /><NuclearPanel countryId={playerId} /></>;
       case 'power': return <PowerPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'security': return <SecurityPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'technology': return <TechTree countryId={playerId} />;

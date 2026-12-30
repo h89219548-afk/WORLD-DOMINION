@@ -1,5 +1,6 @@
 import type { GameSystem } from '../../core/types/system';
 import type { ClockSnapshot } from '../../core/time/GameClock';
+import { nuclear } from '../nuclear/NuclearSystem';
 import { diplomacy } from '../diplomacy/DiplomacySystem';
 import { economy } from '../economy/EconomySystem';
 import { politics } from '../politics/PoliticalSystem';
@@ -60,7 +61,7 @@ export class WarSystem implements GameSystem {
   }
   declare(me: string, other: string): boolean {
     const cause = this.causes(me, other)[0];
-    if (!cause || other === me || this.atWar(other) || this.truce(other)) return false;
+    if (!cause || other === me || this.atWar(other) || this.truce(other) || nuclear.deters(other, me)) return false;
     this.begin(me, other, cause);
     politics.act(me, (s) => { s.government.approval = clamp(s.government.approval - 3); return true; });
     this.tell('war', other, 'أعلنت الحرب', undefined);
@@ -101,6 +102,8 @@ export class WarSystem implements GameSystem {
     return settled ? 'settled' : 'escalated';
   }
   private escalate(me: string, d: Dispute) {
+    // The bomb ends a quarrel before it becomes a war.
+    if (nuclear.deters(me, d.rival)) { this.disputes = this.disputes.filter((x) => x.rival !== d.rival); this.inbox = this.inbox.filter((n) => n.enemy !== d.rival); return; }
     if (d.stage === 'protest') {
       diplomacy.adjust(me, d.rival, -15, `Ultimatum: ${d.cause}`);
       this.disputes = this.disputes.map((x) => (x.rival === d.rival ? { ...x, stage: 'ultimatum', due: this.day + NOTICE_DAYS } : x));
@@ -173,7 +176,7 @@ export class WarSystem implements GameSystem {
     let touched = false;
     for (const d of this.disputes) if (day >= d.due) { this.escalate(me, d); touched = true; }
     if (day % 30 === 0 && day - this.start >= GRACE[difficulty()] && !this.wars.length && !this.disputes.length) {
-      const hostile = neighbours(me).filter((id) => territory.ownerOf(id) === id && !this.truce(id) && !diplomacy.get(me, id).pacts.length)
+      const hostile = neighbours(me).filter((id) => territory.ownerOf(id) === id && !this.truce(id) && !nuclear.deters(me, id) && !diplomacy.get(me, id).pacts.length)
         .map((id) => ({ id, r: diplomacy.get(me, id) })).sort((a, b) => a.r.score - b.r.score);
       const worst = hostile[0];
       if (worst) {

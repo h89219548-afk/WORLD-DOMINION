@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CountryFlag } from '../components/common/CountryFlag';
 import { Icon } from '../components/common/Icon';
 import { ConfirmDialog } from '../components/country/ConfirmDialog';
@@ -56,7 +56,9 @@ import { Government } from './sections/Government';
 import { Intelligence } from './sections/Intelligence';
 import { Military } from './sections/Military';
 import { Projects } from './sections/Projects';
-import { SECTIONS, type SectionId } from './sections/list';
+import { GROUPS, SECTIONS, type SectionId } from './sections/list';
+import { SectionArt } from './sections/SectionArt';
+import { AllSections } from './sections/AllSections';
 import { useSystems } from './store';
 import { MOBILE, useMedia } from './useMedia';
 
@@ -83,6 +85,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
   const [eventsHeight, setEventsHeight] = useState(240);
   const [pendingId, setPendingId] = useState<string>();
   const [menu, setMenu] = useState(true);
+  const [all, setAll] = useState(false);
   // Time stands still behind the start menu.
   useEffect(() => { if (menu && !clock.paused) engine.pause(); }, [menu, clock.paused, engine]);
   const [notice, setNotice] = useState('');
@@ -327,8 +330,13 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
 
   const nav = <nav className="shell__nav" aria-label={tr('القائمة')}>
     {!mobile && <button className="shell__navToggle" onClick={() => dispatch({ type: 'toggleNav' })} aria-expanded={layout.nav} aria-label={tr(layout.nav ? 'طي القائمة' : 'توسيع القائمة')}><Icon name="menu" /><span>{tr('القائمة')}</span></button>}
-    {SECTIONS.map(([id, label, icon]) => <button key={id} data-section={id} aria-current={section === id || undefined} title={tr(label)} aria-label={tr(label)}
-      onClick={() => (section === id && !mobile ? dispatch({ type: 'closeSection' }) : open(id))}><Icon name={icon} /><span>{tr(label)}</span></button>)}
+    {!mobile && <button className="shell__all" onClick={() => setAll(true)} title={tr('كل الأقسام')} aria-label={tr('كل الأقسام')}>
+      <svg className="section-art" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M6 6h8v8H6zM18 6h8v8h-8zM6 18h8v8H6zM18 18h8v8h-8z" fill="#1b2622" /></svg><span>{tr('كل الأقسام')}</span></button>}
+    {SECTIONS.map(([id, label], i) => <Fragment key={id}>
+      {i > 0 && GROUPS.some((g) => g.ids[0] === id) && <hr />}
+      <button data-section={id} aria-current={section === id || undefined} title={tr(label)} aria-label={tr(label)}
+        onClick={() => (section === id && !mobile ? dispatch({ type: 'closeSection' }) : open(id))}><SectionArt id={id} /><span>{tr(label)}</span></button>
+    </Fragment>)}
   </nav>;
 
   const workspace = section && <div className="shell__section" key="section">
@@ -367,6 +375,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         <iframe key={lang} ref={strategicMapFrame} className="shell__map" title={tr('WORLD DOMINION MAP V17 — متزامنة مع المحاكاة')}
           src={`${import.meta.env.BASE_URL}strategic-map-v17/world-dominion-map.html`} />
         {playerId && !menu && <WarAlert countryId={playerId} nameOf={nameOf} onNews={() => engine.pause()} />}
+        {all && <AllSections current={section} onPick={(id) => { setAll(false); open(id); }} onClose={() => setAll(false)} />}
         {playerId && <PlotAlert countryId={playerId} />}
         {playerId && !menu && !pending && <PartyPicker countryId={playerId} onOpen={() => engine.pause()} />}
         {playerId && !menu && <EndingAlert onEnding={() => engine.pause()} />}

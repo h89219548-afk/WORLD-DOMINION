@@ -1938,4 +1938,8 @@ export const EN: Record<string, string> = {
   'الموسيقى': 'Music',
   'المؤثرات': 'Effects',
   'مفعّلة': 'on',
+  'كل الأقسام': 'All sections',
+  'دولتك': 'Your country',
+  'القوة والسياسة': 'Power and politics',
+  'المتابعة': 'Progress',
 };

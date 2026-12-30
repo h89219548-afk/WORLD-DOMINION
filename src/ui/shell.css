@@ -105,3 +105,17 @@
   .shell:not(.shell--mobile) .shell__eventsBar { min-height: 24px; font-size: .75rem; }
   .shell:not(.shell--mobile) .shell__info .shell__infoClose { min-height: 32px; }
 }
+.section-art { width: 30px; height: 30px; flex: none; overflow: visible; }
+.shell__nav hr { flex: none; width: 70%; height: 2px; margin: 4px auto; border: 0; background: var(--line); }
+.shell__sheetBody .shell__nav hr { grid-column: 1 / -1; width: 100%; }
+.shell__sheetBody .shell__nav .section-art { width: 44px; height: 44px; }
+.shell:not(.shell--mobile) .shell__nav button[data-section], .shell:not(.shell--mobile) .shell__nav button.shell__all { min-height: 42px; padding-inline: 7px; }
+.shell__all .section-art rect { fill: var(--brass); }
+.all-sections { position: fixed; z-index: 48; inset: 6px; overflow-y: auto; padding: 10px; background: var(--surface); border: 2px solid var(--brass); border-radius: 14px; }
+.all-sections header { display: flex; justify-content: space-between; align-items: center; }
+.all-sections h2 { margin: 0; font-size: 1.1rem; }
+.all-sections h3 { margin: 10px 0 6px; font-size: .85rem; color: var(--brass); }
+.all-sections section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.all-sections section button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; font-size: .75rem; text-align: center; }
+.all-sections section button .section-art { width: 46px; height: 46px; }
+.all-sections [aria-current] { border-color: var(--brass); background: var(--raised); }

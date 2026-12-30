@@ -140,7 +140,7 @@ const SUBS: Record<string, SubShape> = {
   fateh: { len: 84, h: 7.5, sail: [.54, 18, 11, 6], x: true, chin: true },
 };
 
-function Sub({ f, c }: { f: string[]; c: string }) {
+function Sub({ f }: { f: string[]; c: string }) {
   const t = SUBS[f[0] ?? ''] ?? SUBS.kilo!;
   const cy = 49, h = t.h, x0 = 74 - t.len / 2, x1 = x0 + t.len, L = t.len;
   const hull = `M${x0} ${cy}C${x0 + L * .12} ${cy - h * .25} ${x0 + L * .24} ${cy - h} ${x0 + L * .42} ${cy - h}H${x1 - h * 1.7}C${x1 - h * .5} ${cy - h} ${x1} ${cy - h * .6} ${x1} ${cy}S${x1 - h * .7} ${cy + h} ${x1 - h * 1.9} ${cy + h}H${x0 + L * .42}C${x0 + L * .24} ${cy + h} ${x0 + L * .12} ${cy + h * .25} ${x0} ${cy}Z`;

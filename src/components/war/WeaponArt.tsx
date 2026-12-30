@@ -1,60 +1,13 @@
 import type { ReactNode } from 'react';
+import { JetArt } from './JetArt';
+import { ShipArt } from './ShipArt';
+import { ArtilleryArt, DefenceArt } from './GroundArt';
 import { TankArt } from './TankArt';
 import type { Branch } from '../../systems/arsenal/weapons';
 
 /** Drawings made for this game from each type's main features. They are illustrations, not exact plans. */
 interface Props { branch: Branch; features?: string; colour?: string; tier?: number }
 const DARK = '#1c211d', EDGE = '#10140f';
-
-/** Top view outlines: [x, half width] from nose (right) to tail, mirrored. */
-type P = [number, number];
-interface JetShape { outline: P[]; twin?: boolean; canard?: number }
-const FLANKER: P[] = [[142, 0], [122, 3], [104, 5], [84, 11], [58, 33], [46, 33], [47, 14], [36, 14], [18, 27], [11, 25], [20, 12], [10, 10], [10, 3], [2, 1]];
-const STEALTH: P[] = [[141, 0], [118, 5], [102, 10], [90, 11], [62, 32], [52, 32], [45, 15], [36, 15], [22, 26], [12, 22], [22, 10], [12, 8], [14, 0]];
-const F35: P[] = [[138, 0], [123, 6], [104, 11], [88, 12], [64, 31], [53, 31], [48, 15], [38, 14], [24, 25], [16, 23], [22, 9], [14, 6], [14, 0]];
-const F16: P[] = [[141, 0], [124, 3], [106, 4], [96, 5], [74, 9], [52, 28], [42, 29], [43, 9], [34, 8], [22, 19], [14, 19], [18, 6], [10, 5], [10, 0]];
-const JETS: Record<string, JetShape> = {
-  f16: { outline: F16 }, fa50: { outline: F16 }, f35: { outline: F35 },
-  f22: { outline: STEALTH, twin: true }, kaan: { outline: STEALTH, twin: true }, kf21: { outline: STEALTH, twin: true },
-  f15: { twin: true, outline: [[141, 0], [122, 4], [101, 5], [96, 12], [80, 13], [52, 32], [42, 32], [45, 14], [34, 14], [18, 26], [10, 25], [16, 12], [8, 10], [8, 0]] },
-  mig29: { twin: true, outline: [[141, 0], [122, 3], [104, 5], [80, 11], [55, 29], [45, 29], [46, 13], [36, 13], [20, 24], [13, 22], [20, 12], [8, 9], [8, 2], [22, 0]] },
-  su35: { twin: true, outline: FLANKER }, su30: { twin: true, outline: FLANKER, canard: 92 },
-  su57: { twin: true, outline: [[142, 0], [116, 4], [100, 12], [86, 13], [58, 32], [48, 31], [42, 15], [32, 15], [16, 27], [12, 23], [22, 11], [12, 9], [18, 2], [4, 0]] },
-  typhoon: { twin: true, canard: 108, outline: [[141, 0], [120, 3], [100, 5], [88, 8], [34, 30], [26, 30], [28, 8], [14, 6], [14, 0]] },
-  rafale: { twin: true, canard: 92, outline: [[141, 0], [118, 3], [96, 6], [80, 8], [58, 19], [34, 29], [26, 29], [30, 9], [16, 6], [16, 0]] },
-  mirage: { outline: [[143, 0], [118, 3], [96, 5], [80, 7], [24, 31], [18, 30], [27, 7], [14, 5], [14, 0]] },
-  tornado: { twin: true, outline: [[141, 0], [118, 4], [96, 6], [82, 10], [56, 31], [48, 31], [59, 10], [38, 9], [18, 24], [11, 23], [20, 7], [10, 5], [10, 0]] },
-  j10: { canard: 92, outline: [[141, 0], [118, 4], [92, 6], [45, 29], [35, 29], [36, 8], [22, 15], [16, 14], [18, 5], [12, 4], [12, 0]] },
-  j20: { twin: true, canard: 96, outline: [[143, 0], [120, 4], [104, 7], [84, 9], [48, 28], [38, 27], [40, 13], [32, 12], [18, 22], [12, 19], [18, 8], [12, 4], [12, 0]] },
-  harrier: { outline: [[132, 0], [120, 4], [100, 8], [86, 9], [56, 31], [48, 31], [58, 9], [38, 6], [24, 20], [18, 19], [24, 5], [10, 3], [10, 0]] },
-  f5: { twin: true, outline: [[141, 0], [116, 3], [90, 5], [76, 7], [62, 26], [54, 26], [52, 7], [34, 7], [24, 18], [17, 18], [22, 6], [14, 5], [14, 0]] },
-};
-
-function Jet({ f, c }: { f: string[]; c: string }) {
-  const { outline, twin, canard } = JETS[f[0] ?? ''] ?? JETS.f16!;
-  const shape = 'M' + [...outline.map(([x, y]) => `${x} ${36 - y}`), ...[...outline].reverse().map(([x, y]) => `${x} ${36 + y}`)].join('L') + 'Z';
-  const tip = outline.reduce((a, b) => (b[1] > a[1] ? b : a));
-  return <g stroke={EDGE} strokeWidth=".6" strokeLinejoin="round" strokeLinecap="round" fill={c}>
-    <path d={shape} />
-    <path d={shape} fill="#fff" opacity=".06" stroke="none" />
-    {[1, -1].map((m) => <g key={m} transform={`matrix(1 0 0 ${m} 0 36)`}>
-      {canard && <path d={`M${canard + 6} -5L${canard - 8} -17h-5l3 12z`} />}
-      {/* wing-tip missile, under-wing missile and flap lines */}
-      <path d={`M${tip[0] - 8} ${-tip[1] - 1.5}h16l4 1-4 1h-16z`} fill="#cfd3c8" />
-      <path d={`M${tip[0] + 8} ${-tip[1] * .6 - 1}h15l4 1-4 1h-15z`} fill="#cfd3c8" />
-      <path d={`M${tip[0] + 2} ${-tip[1] + 4}L${tip[0] - 4} -9M34 -9H72M96 -5L112 -3`} fill="none" opacity=".55" />
-      <path d="M92 -5q-9 -5 -20 -3v4z" fill={DARK} opacity=".55" />
-      {/* vertical fin seen from above */}
-      {twin && <path d="M42 -7L18 -13h-5l14 6z" fill="#000" opacity=".38" />}
-      <path d={twin ? 'M14 -8H4v6h10z' : 'M16 -4H6v4h10z'} fill={DARK} />
-    </g>)}
-    {!twin && <path d="M48 36H18l-6-1" fill="none" stroke={DARK} strokeWidth="1" opacity=".6" />}
-    <path d="M124 36q-6-4.5-22-3.5v7q16 1 22-3.500z" fill="#7fb3c9" />
-    <path d="M108 34.500q7 0 11 1.500" stroke="#fff" fill="none" opacity=".7" />
-    <path d="M136 36h7" fill="none" />
-    <path d="M46 30q14 2 20 6t-14 8q-10-5-6-14z" fill="#000" opacity=".16" stroke="none" />
-  </g>;
-}
 
 const G = { stroke: EDGE, strokeWidth: .6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const RED = '#8f4334', SEA = '#2d648f', GLASS = '#7fb3c9', PALE = '#cfd3c8';
@@ -77,36 +30,6 @@ const Tracks = ({ c }: { c: string }) => <g>
   {[26, 40, 54, 68, 82, 96].map((x) => <Wheel key={x} x={x} y={59} r={6} c={c} />)}
   <path d="M8 50l3-8h96l8 8z" fill={c} />
 </g>;
-
-const Sea = ({ y }: { y: number }) => <path d={`M0 ${y}q9-3 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0V70H0z`} fill={SEA} stroke="none" />;
-
-function Ship({ f, c }: { f: string[]; c: string }) {
-  const kind = f[0] || 'frigate';
-  if (kind === 'carrier' || kind === 'assault') return <g {...G} fill={c}>
-    <path d="M6 42H136L126 58H16z" /><path d="M9 55H129L126 60H16z" fill={RED} />
-    <path d="M2 37H132L142 33V39L134 43H4z" /><path d="M8 40H128" fill="none" stroke={PALE} strokeDasharray="4 3" />
-    <path d="M82 37V24H104V37zM86 24V16H98V24z" /><path d="M85 27h16M88 19h8" stroke={GLASS} strokeWidth="1.6" fill="none" />
-    <path d="M92 16V4M86 8H98M88 12H96" fill="none" /><ellipse cx="92" cy="5" rx="5" ry="1.6" /><path d="M100 24l3-6h4v19h-3z" />
-    {[14, 32, 50, 66, 112].map((x) => <path key={x} d={`M${x} 36l5-2 3-4h2l-1 4h6l2 2z`} fill={DARK} />)}
-    {[24, 48, 72, 96].map((x) => <circle key={x} cx={x} cy="48" r="1.2" fill={DARK} />)}
-    <Sea y={60} />
-  </g>;
-  const big = kind === 'destroyer', x0 = kind === 'corvette' ? 24 : big ? 4 : 10;
-  return <g {...G} fill={c}>
-    <path d={`M${x0} 47H104L142 41L128 61H${x0 + 6}z`} /><path d={`M${x0 + 4} 56H131L128 61H${x0 + 6}z`} fill={RED} />
-    <path d={`M${x0 + 2} 47V44H${x0 + 24}`} fill="none" strokeDasharray="1 2" />
-    <path d={`M${x0 + 26} 47V37H58V47zM64 47V32H88L94 39V47z`} /><path d={`M${x0 + 28} 38v8M68 36H84`} fill="none" />
-    <path d="M70 34h16" stroke={GLASS} strokeWidth="2" fill="none" />
-    <path d="M72 41l3-2h4l3 2-3 3h-4z" fill={DARK} opacity=".55" />
-    <path d="M48 37l2-10h8l1 10z" /><path d="M50 27h8v2h-8z" fill={DARK} />
-    <path d="M75 32l3-20h4l4 20zM72 22H90M76 16H86M80 12V4" fill="none" strokeWidth="1.1" /><ellipse cx="80" cy="10" rx="4" ry="3" />
-    <path d="M98 47q0-7 7-7t7 7z" /><path d="M110 42L126 39v2l-15 3z" />
-    {big && <><path d="M92 47v-5h5v5zM34 37l2-8h8v8z" /><circle cx="40" cy="26" r="3" /></>}
-    {[96, 114, 118].map((x) => <path key={x} d={`M${x} 46h3`} stroke={DARK} strokeWidth="1.6" />)}
-    <text x="116" y="54" fontSize="6" fill={PALE} stroke="none">{kind === 'corvette' ? '3' : big ? '9' : '7'}1</text>
-    <Sea y={60} />
-  </g>;
-}
 
 /** Side view. Hull, sail, tail and propulsion follow each class. */
 interface SubShape { len: number; h: number; sail: [at: number, width: number, height: number, lean: number]; planes?: boolean; x?: boolean; jet?: boolean; hump?: [from: number, to: number, height: number]; hatches?: number; vls?: number; pod?: boolean; arrays?: number; fillet?: boolean; chin?: boolean }
@@ -174,49 +97,6 @@ function Sub({ f }: { f: string[]; c: string }) {
   </g>;
 }
 
-function Artillery({ f, c }: { f: string[]; c: string }) {
-  const kind = f[0] || 'spg';
-  if (kind === 'grad' || kind === 'smerch') {
-    const big = kind === 'smerch';
-    return <g {...G} fill={c}>
-      <Truck c={c} wheels={big ? [20, 39, 88, 116] : [24, 44, 116]} />
-      <path d="M40 49l8-11h18l4 11z" />
-      <g transform="rotate(-13 52 36)">
-        {(big ? [0, 1, 2] : [0, 1, 2, 3]).map((i) => { const h = big ? 6 : 4.2, y = 20 + i * h; return <g key={i}><path d={`M${big ? 14 : 26} ${y}H${big ? 108 : 88}v${h - .6}H${big ? 14 : 26}z`} /><ellipse cx={big ? 108 : 88} cy={y + (h - .6) / 2} rx="1.4" ry={(h - .6) / 2} fill={DARK} /></g>; })}
-        <path d="M38 19v19M70 19v19" fill="none" strokeWidth="1.4" />
-      </g>
-    </g>;
-  }
-  if (kind === 'himars' || kind === 'mlrs') return <g {...G} fill={c}>
-    {kind === 'himars' ? <Truck c={c} wheels={[24, 46, 116]} /> : <><Tracks c={c} /><path d="M88 42V31h18l9 11z" /><path d="M93 34h11l5 6H93z" fill={GLASS} /></>}
-    <path d="M44 49l6-9h14l4 9z" />
-    <g transform="rotate(-20 56 34)"><path d="M22 22h62v18H22z" /><path d="M22 31h62M38 22v18M68 22v18" fill="none" />
-      {[25, 31, 36].map((y) => <g key={y}><circle cx="80" cy={y} r="2.2" fill={DARK} /></g>)}</g>
-  </g>;
-  if (kind === 'caesar') return <g {...G} fill={c}>
-    <Truck c={c} wheels={[24, 46, 116]} />
-    <path d="M26 49V40h20l6 9zM70 49V40h30v9z" />{[74, 80, 86, 92].map((x) => <path key={x} d={`M${x} 42v5`} fill="none" />)}
-    <g transform="rotate(-19 40 38)"><path d="M30 35h26v8H30z" /><path d="M50 37H134v3.500H50z" /><path d="M132 35.500h8v6.500h-8z" fill={DARK} /></g>
-    <path d="M14 49L6 66h8l6-16z" fill={DARK} />
-  </g>;
-  const long = kind === 'spg2';
-  return <g {...G} fill={c}>
-    <Tracks c={c} />
-    <path d={long ? 'M16 42V24L26 21H74L88 30V42z' : 'M22 42L24 26L34 23H70L86 32L84 42z'} />
-    <path d="M30 27h18v11H30zM56 24q5-4 10 0z" fill="none" /><path d="M60 23l1-5M58 18h14" fill="none" stroke={DARK} strokeWidth="1.3" />
-    <g transform="rotate(-9 82 33)"><path d="M80 29h14v8H80z" /><path d={`M92 31H${long ? 142 : 132}v3.6H92z`} /><path d="M104 30h10v5.600h-10z" /><path d={`M${long ? 137 : 127} 29.500h7v6.600h-7z`} fill={DARK} /></g>
-    <path d="M38 24L31 6" fill="none" strokeWidth=".5" />
-  </g>;
-}
-
-/** A body of revolution pointing right, with its nose and tail fins. */
-const Rocket = ({ c, x, y, len, r, nose = RED }: { c: string; x: number; y: number; len: number; r: number; nose?: string }) => <g>
-  <path d={`M${x} ${y - r}H${x + len}v${2 * r}H${x}z`} fill={c} />
-  <path d={`M${x + len} ${y - r}q${r * 4} 0 ${r * 4.5} ${r}q${-r * .5} ${r} ${-r * 4.5} ${r}z`} fill={nose} />
-  <path d={`M${x} ${y - r}l-4 ${-r}h7l7 ${r}zM${x} ${y + r}l-4 ${r}h7l7 ${-r}z`} fill={c} />
-  <path d={`M${x} ${y - r * .5}h-4v${r}h4M${x + len * .3} ${y - r}v${2 * r}M${x + len * .72} ${y - r}v${2 * r}`} fill={DARK} />
-  <path d={`M${x + 2} ${y - r * .45}H${x + len}`} stroke="#fff" opacity=".35" fill="none" />
-</g>;
 
 const FLAME = ({ x, y }: { x: number; y: number }) => <g stroke="none"><path d={`M${x} ${y - 4}q-16 1-22 4 6 3 22 4z`} fill="#e08a3c" /><path d={`M${x} ${y - 2}q-9 0-13 2 4 2 13 2z`} fill="#f6dc8b" /></g>;
 /** An 8x8 launcher vehicle with a flat bed, cab at the front. */
@@ -301,40 +181,6 @@ function Missile({ f, c }: { f: string[]; c: string }) {
   </g>;
 }
 
-function Defence({ f, c }: { f: string[]; c: string }) {
-  const kind = f[0] || 'medium';
-  const radar = (x: number, y: number) => <g><path d={`M${x} ${y + 16}V${y + 4}`} fill="none" strokeWidth="2" /><path d={`M${x - 7} ${y}l12-4 4 12-12 4z`} fill={c} /><path d={`M${x - 3} ${y + 1}l7-2M${x - 1} ${y + 6}l7-2`} fill="none" /></g>;
-  if (kind === 'gun') return <g {...G} fill={c}>
-    <Tracks c={c} /><path d="M34 42L38 26H78L86 42z" />
-    <g transform="rotate(-16 68 32)"><path d="M60 29h22v7H60z" /><path d="M80 31H136v2.500H80z" /><path d="M132 30h6v4.500h-6z" fill={DARK} /></g>
-    <ellipse cx="34" cy="20" rx="12" ry="5" /><path d="M34 25v3" /><circle cx="84" cy="24" r="6" />
-  </g>;
-  if (kind === 'light') return <g {...G} fill={c}>
-    <Truck c={c} wheels={[28, 116]} />
-    <path d="M42 49V36h24v13z" />
-    <g transform="rotate(-20 54 30)">{[18, 24, 30].map((y) => <g key={y}><path d={`M40 ${y}h40v5H40z`} /><circle cx="80" cy={y + 2.5} r="2" fill={DARK} /></g>)}</g>
-    <circle cx="54" cy="35" r="5" fill={GLASS} />
-  </g>;
-  if (kind === 'pantsir') return <g {...G} fill={c}>
-    <Truck c={c} wheels={[20, 39, 88, 116]} />
-    <path d="M36 49V34H76V49z" />
-    <g transform="rotate(-20 56 34)">{[20, 25].map((y) => <path key={y} d={`M38 ${y}h48v4H38z`} />)}<path d="M62 31h46v2H62z" fill={DARK} /></g>
-    <path d="M40 34V20h12v14z" /><ellipse cx="46" cy="15" rx="11" ry="4" /><path d="M70 34v-8h9v8z" />
-  </g>;
-  if (kind === 'medium') return <g {...G} fill={c}>
-    <Tracks c={c} /><path d="M30 42V32H76V42z" />
-    <g transform="rotate(-22 46 32)">{[13, 22].map((y) => <g key={y}><Rocket c={PALE} x={24} y={y + 3} len={60} r={3} /></g>)}<path d="M36 28h40v4H36z" /></g>
-    <path d="M90 42q-2-16 14-14v14z" />
-  </g>;
-  const patriot = kind === 'patriot', long = kind === 'long';
-  return <g {...G} fill={c}>
-    <Truck c={c} wheels={long ? [18, 36, 88, 116] : [22, 42, 116]} />
-    {long ? <>{[22, 34, 46, 58].map((x) => <g key={x}><rect x={x} y="6" width="11" height="42" rx="3" /><path d={`M${x} 13h11M${x} 39h11`} fill="none" /></g>)}<path d="M20 48h52v3H20z" fill={DARK} /></>
-      : <><g transform={`translate(6 -8) rotate(${patriot ? -38 : -48} 40 40)`}><path d="M14 24h60v22H14z" /><path d="M14 35h60M30 24v22M60 24v22" fill="none" />{[29.5, 40.5].map((y) => <circle key={y} cx="70" cy={y} r="3" fill={DARK} />)}</g><path d="M30 49l10-10 8 10z" /></>}
-    {radar(92, 24)}
-  </g>;
-}
-
 function Drone({ f, c }: { f: string[]; c: string }) {
   const kind = f[0] || 'male';
   const eye = (x: number) => <circle cx={x} cy="36" r="3" fill={GLASS} />;
@@ -366,6 +212,10 @@ function Drone({ f, c }: { f: string[]; c: string }) {
 }
 
 const Tank = ({ f, c }: { f: string[]; c: string }) => <TankArt id={f[0] ?? ''} c={c} />;
+const Jet = ({ f, c }: { f: string[]; c: string }) => <JetArt id={f[0] ?? ''} c={c} />;
+const Ship = ({ f, c }: { f: string[]; c: string }) => <ShipArt id={f[0] ?? ''} c={c} />;
+const Artillery = ({ f, c }: { f: string[]; c: string }) => <ArtilleryArt id={f[0] ?? ''} c={c} />;
+const Defence = ({ f, c }: { f: string[]; c: string }) => <DefenceArt id={f[0] ?? ''} c={c} />;
 const DRAW = { tank: Tank, air: Jet, navy: Ship, sub: Sub, artillery: Artillery, missile: Missile, defence: Defence, drone: Drone };
 
 export function WeaponArt({ branch, features = '', colour = 'currentColor', tier = 0 }: Props) {

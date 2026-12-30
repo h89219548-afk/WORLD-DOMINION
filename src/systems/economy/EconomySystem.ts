@@ -344,6 +344,27 @@ export class EconomySystem implements GameSystem {
     return true;
   }
 
+  /** Integration: a share of one country's people and production joins another's economy. */
+  absorb(fromId: string, toId: string, share: number): boolean {
+    const from = this.countries[fromId], to = this.countries[toId];
+    if (!from || !to || from === to || !(share > 0 && share < 1)) return false;
+    const move = (get: (s: CountryState) => number, set: (s: CountryState, v: number) => void) => {
+      const part = get(from) * share;
+      set(from, get(from) - part); set(to, get(to) + part);
+    };
+    from.ages.forEach((_, i) => move((s) => s.ages[i]!, (s, v) => { s.ages[i] = v; }));
+    move((s) => s.labor, (s, v) => { s.labor = v; });
+    move((s) => s.employed, (s, v) => { s.employed = v; });
+    move((s) => s.capacity, (s, v) => { s.capacity = v; });
+    move((s) => s.inventory, (s, v) => { s.inventory = v; });
+    move((s) => s.gdp.real, (s, v) => { s.gdp.real = v; });
+    move((s) => s.gdp.nominal, (s, v) => { s.gdp.nominal = v; });
+    // Power plants and farmland come with the land, or the newcomers would sit in the dark and starve.
+    move((s) => s.params.energyCapacity, (s, v) => { s.params.energyCapacity = v; });
+    move((s) => s.params.foodYield, (s, v) => { s.params.foodYield = v; });
+    this.changed();
+    return true;
+  }
   /** Relative supply-side changes (0.01 = +1%) from infrastructure, research and sanctions. */
   develop(countryId: string, gain: { capacity?: number; productivity?: number; energy?: number; food?: number; urban?: number }) {
     const s = this.countries[countryId];

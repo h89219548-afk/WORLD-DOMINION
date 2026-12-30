@@ -37,7 +37,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const holder = won?.holder ?? (place === playerId ? invader ?? '' : place ? territory.ownerOf(place) : '');
   const mine = won?.mine ?? still.filter((u) => u.owner === playerId && u.at === place).length;
   const theirs = won?.theirs ?? (place ? military.garrison(place, holder) : 0);
-  const support = military.support(playerId, holder);
+  const support = military.support(playerId, holder, place);
   const enough = mine + support > theirs;
   // Rivals march on the player: say so while there is still time to defend.
   const threats = [...new Set(military.all().filter((u) => u.owner !== playerId && (u.to === playerId || (!u.to && u.at === playerId))).map((u) => u.owner))];

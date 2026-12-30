@@ -134,6 +134,18 @@ export class WarSystem implements GameSystem {
     return true;
   }
 
+  /** Set by the composition root: provinces the attacker's armies are standing in. */
+  prefer: (attacker: string, place: string) => number[] = () => [];
+
+  /** A war is over once the enemy has fallen. */
+  private settle() {
+    const open = this.wars.filter((w) => territory.ownerOf(w.enemy) === w.enemy);
+    if (open.length === this.wars.length) return false;
+    for (const w of this.wars) if (!open.includes(w)) this.tell('peace', w.enemy, 'انتهت الحرب بسقوط الدولة');
+    this.wars = open;
+    return true;
+  }
+
   /** A province the player held rose up and left. */
   revolt(country: string, holder: string, name: string) {
     if (holder === this.player()) { this.tell('province', country, 'ثارت واسترجعت محافظة', name); this.changed(); }
@@ -153,7 +165,8 @@ export class WarSystem implements GameSystem {
       // The most central province stands for the capital.
       const cx = list.reduce((a, r) => a + r[1], 0) / list.length, cy = list.reduce((a, r) => a + r[2], 0) / list.length;
       const capital = list.reduce((best, r, i) => (gap([r[1], r[2]], [cx, cy]) < gap([list[best]![1], list[best]![2]], [cx, cy]) ? i : best), 0);
-      const pick = open.sort((a, b) => Number(a.i === capital) - Number(b.i === capital) || reach(a) - reach(b))[0]!;
+      const front = this.prefer(attacker, place), away = ({ i }: { i: number }) => Number(!front.includes(i));
+      const pick = open.sort((a, b) => Number(a.i === capital) - Number(b.i === capital) || away(a) - away(b) || reach(a) - reach(b))[0]!;
       territory.setRegion(place, pick.i, attacker);
       name = pick.r[0];
       // Nothing left in other hands: the whole country changes holder.
@@ -163,6 +176,7 @@ export class WarSystem implements GameSystem {
       const enemy = attacker === me ? place : attacker;
       this.wars = this.wars.map((w) => (w.enemy === enemy ? { ...w, taken: w.taken + Number(place === me), lost: w.lost + Number(attacker === me) } : w));
       if (place === me && attacker !== me) this.tell('province', attacker, 'احتلت محافظة', name);
+      this.settle();
     }
     this.changed();
     return name;
@@ -173,7 +187,7 @@ export class WarSystem implements GameSystem {
     const me = this.player();
     if (!me) return;
     this.start ??= day;
-    let touched = false;
+    let touched = this.settle();
     for (const d of this.disputes) if (day >= d.due) { this.escalate(me, d); touched = true; }
     if (day % 30 === 0 && day - this.start >= GRACE[difficulty()] && !this.wars.length && !this.disputes.length) {
       const hostile = neighbours(me).filter((id) => territory.ownerOf(id) === id && !this.truce(id) && !nuclear.deters(me, id) && !diplomacy.get(me, id).pacts.length)

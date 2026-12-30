@@ -9,7 +9,8 @@ import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
-import { provincesOf } from '../systems/war/geo';
+import { gap, provincesOf } from '../systems/war/geo';
+import { army } from '../systems/army/ArmySystem';
 import { war } from '../systems/war/WarSystem';
 import { RivalSystem } from '../systems/military/RivalSystem';
 import { computeBounds } from '../geography';
@@ -32,7 +33,17 @@ export function useEngine(repository: GeoRepository) {
     engine.register(economy);
     engine.register(politics);
     engine.register(territory);
+    // Armies stand in provinces.
+    military.spot = (place, point, region) => {
+      const list = provincesOf(place);
+      const at = region !== undefined && list[region] ? region : list.reduce((best, [, x, y], i) => (gap([x, y], point) < gap([list[best]![1], list[best]![2]], point) ? i : best), 0);
+      const found = list[at];
+      return found ? { region: at, point: [found[1], found[2]] } : undefined;
+    };
+    military.bonus = (units) => army.bonus(units);
+    war.prefer = (attacker, place) => military.front(attacker, place);
     engine.register(military);
+    engine.register(army);
     engine.register(arsenal);
     occupation.player = () => engine.state.getState().player.activeCountryId;
     occupation.revolted = (country, holder, name) => war.revolt(country, holder, name);
@@ -49,8 +60,10 @@ export function useEngine(repository: GeoRepository) {
       const s = economy.get(place), people = s ? population(s) : 0;
       // A country fought province by province is already sized by how many provinces it has.
       const militia = provincesOf(place).length ? 1 : people > 1e8 ? 5 : people > 3e7 ? 4 : people > 8e6 ? 3 : people > 2e6 ? 2 : 1;
-      return militia + worldOrder.defenceBonus(owner);
+      return militia + worldOrder.defenceBonus(owner) + nuclear.guard(owner);
     };
+    // Debt above two years of output: the player can no longer pay a large army.
+    military.broke = (owner) => { const s = economy.get(owner); return owner === engine.state.getState().player.activeCountryId && !!s && s.debt > 24 * s.gdp.nominal; };
     military.fireSupport = (owner, holder) => arsenal.support(owner, holder);
     engine.register(trade);
     engine.register(diplomacy);

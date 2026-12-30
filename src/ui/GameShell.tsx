@@ -37,6 +37,10 @@ import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
 import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
+import { ArmyCard, type ArmyTarget } from '../components/army/ArmyCard';
+import { artUrl } from '../components/army/icons';
+import { army, armyName, LAND } from '../systems/army/ArmySystem';
+import { provincesOf } from '../systems/war/geo';
 import { WarTree } from '../components/war/WarTree';
 import { TechTree } from '../components/development/TechTree';
 import { BattleScreen } from '../components/war/BattleScreen';
@@ -139,23 +143,61 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
     return () => { stop(); window.clearTimeout(resend); window.clearTimeout(timer); window.removeEventListener('message', onMessage); };
   }, [mapLoads, loaded, geography, player.activeCountryId, engine]);
   // Units are drawn on the map and can be ordered from it, so they are sent on every military change.
+  const [armyCard, setArmyCard] = useState<ArmyTarget | null>(null);
+  useEffect(() => {
+    const open = (e: Event) => setArmyCard({ ids: [(e as CustomEvent<number>).detail] });
+    window.addEventListener('wd-army', open);
+    return () => window.removeEventListener('wd-army', open);
+  }, []);
   useEffect(() => {
     if (!mapLoads || loaded !== 'ready') return;
     const frame = strategicMapFrame.current;
-    const iso = (id: string) => id.split(':')[1];
-    const send = () => frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: player.activeCountryId ? iso(player.activeCountryId) : null,
-      units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), to: u.to && iso(u.to), progress: u.progress, days: u.days })) }, window.location.origin);
+    const iso = (id: string) => id.split(':')[1]!;
+    const send = () => {
+      const me = player.activeCountryId;
+      // Air and sea forces are national, so they are marked beside the capital.
+      const home = me ? countryList(geography).find((c) => c.id === me)?.center : undefined;
+      // Pictures are sent once each; armies and forces refer to them by number.
+      const art: string[] = [];
+      const ref = (url: string) => { const i = art.indexOf(url); return i < 0 ? art.push(url) - 1 : i; };
+      // The best model of each branch stands for it.
+      const best = (owner: string, branches: Parameters<typeof army.stock>[1]) => branches.flatMap((b) => army.stock(owner, [b]).sort((x, y) => y.tier - x.tier).slice(0, 1)).map((e) => ref(artUrl(e)));
+      const shown = new Map<string, number[]>();
+      const icons = (owner: string) => { let found = shown.get(owner); if (!found) shown.set(owner, (found = best(owner, LAND))); return found; };
+      const forces = me && home ? (['air', 'navy'] as const).map((kind, i) => ({ kind, count: military.forces(me)[kind], p: [home[0] + (i ? 2.5 : -2.5), home[1] + 2], icons: best(me, kind === 'air' ? ['air'] : ['navy', 'sub']) })).filter((f) => f.count) : [];
+      const tanks = new Set<string>();
+      for (const owner of new Set(military.all().map((u) => u.owner))) if (army.stock(owner, ['tank']).length) tanks.add(owner);
+      frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: me ? iso(me) : null, forces, art,
+        units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), region: u.region, to: u.to && iso(u.to), progress: u.progress, days: u.days,
+          p: u.region === undefined ? undefined : u.from, q: u.to && u.toRegion !== undefined ? u.dest : undefined,
+          name: u.owner === me ? armyName(u.num ?? u.id, tr) : undefined,
+          tank: tanks.has(u.owner), icons: icons(u.owner) })) }, window.location.origin);
+    };
     const order = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== frame?.contentWindow || event.data?.type !== 'WD_UNIT_MOVE' || event.data.version !== 1) return;
-      const unit = military.all().find((u) => u.id === event.data.id && u.owner === player.activeCountryId);
-      const target = countryList(geography).find((c) => c.id === `country:${String(event.data.code)}`);
-      if (unit && target?.center) military.move(unit.id, target.id, target.center);
+      if (event.origin !== window.location.origin || event.source !== frame?.contentWindow || event.data?.version !== 1) return;
+      const data = event.data;
+      if (data.type === 'WD_UNIT_OPEN' && Array.isArray(data.ids)) setArmyCard({ ids: data.ids.filter((n: unknown) => typeof n === 'number') });
+      else if (data.type === 'WD_FORCE_OPEN' && (data.kind === 'air' || data.kind === 'navy')) setArmyCard({ force: data.kind });
+      else if (data.type === 'WD_UNIT_MOVE') {
+        const unit = military.all().find((u) => u.id === data.id && u.owner === player.activeCountryId);
+        const target = countryList(geography).find((c) => c.id === `country:${String(data.code)}`);
+        const region = Number.isInteger(data.region) ? (data.region as number) : undefined;
+        const spot = target && region !== undefined ? provincesOf(target.id)[region] : undefined;
+        const point = spot ? [spot[1], spot[2]] as [number, number] : target?.center;
+        if (unit && target && point) military.move(unit.id, target.id, point, region);
+      }
     };
     window.addEventListener('message', order);
-    const stop = military.subscribe(send);
+    const stop = military.subscribe(send), more = army.subscribe(send);
     const timer = window.setTimeout(send, 500);
-    return () => { window.clearTimeout(timer); window.removeEventListener('message', order); stop(); };
-  }, [mapLoads, loaded, geography, player.activeCountryId]);
+    return () => { window.clearTimeout(timer); window.removeEventListener('message', order); stop(); more(); };
+  }, [mapLoads, loaded, geography, player.activeCountryId, lang]);
+  const moveArmy = (id: number) => {
+    strategicMapFrame.current?.contentWindow?.postMessage({ type: 'WD_UNIT_SELECT', version: 1, id }, window.location.origin);
+    setArmyCard(null);
+    dispatch({ type: 'closeSection' });
+    setSnap('collapsed');
+  };
   const [, bump] = useState(0);
 
   const playerId = player.activeCountryId;
@@ -318,6 +360,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         {playerId && !menu && <WarAlert countryId={playerId} nameOf={nameOf} onNews={() => engine.pause()} />}
         {playerId && <PlotAlert countryId={playerId} />}
         {playerId && <BattleScreen playerId={playerId} date={clock.date} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />}
+        {playerId && armyCard && <ArmyCard countryId={playerId} target={armyCard} nameOf={nameOf} onPick={setArmyCard} onMove={moveArmy} onClose={() => setArmyCard(null)} />}
         {loaded === 'error' && <p className="shell__alert" role="alert">{tr('تعذّر تحميل بيانات الدول')} <button onClick={() => { setLoaded('loading'); void load(); }}>{tr('إعادة المحاولة')}</button></p>}
         {notice && <p className="shell__alert" role="alert">{tr(notice)} <button onClick={() => setNotice('')}>{tr('إغلاق')}</button></p>}
       </main>

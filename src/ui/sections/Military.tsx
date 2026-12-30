@@ -6,6 +6,7 @@ import { economy } from '../../systems/economy/EconomySystem';
 import { BRANCH_LIMIT, COSTS, military, type Branch } from '../../systems/military/MilitarySystem';
 import { development } from '../../systems/development/DevelopmentSystem';
 import { politics } from '../../systems/politics/PoliticalSystem';
+import { ArmyList } from '../../components/army/ArmyCard';
 import { Chart } from '../Chart';
 import { useSystems } from '../store';
 import { militaryStrength, readiness } from '../stats';
@@ -46,6 +47,7 @@ export function Military({ countryId, countries, date }: { countryId: string; co
         </div>)}
         <p><small>{tr('كل أربعة أسراب أكثر من المدافع تضيف نقطة هجوم. بناء السرب 90 يومًا والأسطول 180 يومًا. الأرض المحتلة تدفع 5% من ناتجها شهريًا، وتتحرر بعد 180 يومًا دون حامية. وبعد 720 يومًا تندمج فلا تتمرد وتدفع 10%. تفوق بأربعة أساطيل يضيف نقطة هجوم. ضم الدول يجلب عقوبات من القوى الكبرى، وتُرفع بعد سنتين دون ضم جديد.')}</small></p>
       </section>
+      <ArmyList countryId={countryId} />
       <MilitaryPanel date={date} countryId={countryId} countries={countries} />
       <Chart title="الإنفاق العسكري" dates={h.map((x) => x.date)} series={[{ label: 'الدفاع', values: h.map((x) => x.defense) }]} />
     </>

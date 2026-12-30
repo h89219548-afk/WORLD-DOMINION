@@ -89,6 +89,13 @@ function Sub({ f }: { f: string[]; c: string }) {
     {t.arrays && Array.from({ length: t.arrays }, (_, i) => <rect key={i} x={x0 + L * .36 + i * 17} y={cy - 1.500} width="10" height="3.500" rx="1" fill="#565f61" />)}
     {t.fillet && <path d={`M${sx - 6} ${cy - h + .5}l7-4v4zM${sx + sw - .5} ${cy - h - 3}l6 3.500h-6z`} stroke="none" />}
     <path d={sail} />
+    {/* hull tiles, flood holes, escape hatch, draught marks and a safety rail */}
+    <path d={Array.from({ length: Math.floor(L / 9) }, (_, i) => `M${x0 + L * .3 + i * 6} ${cy - h * .55}v${h * .9}`).filter((_, i) => x0 + L * .3 + i * 6 < x1 - 12).join('')} fill="none" stroke="#8b9496" strokeWidth=".25" opacity=".5" />
+    <path d={Array.from({ length: 14 }, (_, i) => `M${x0 + L * .4 + i * 3.4} ${cy + h * .18}h1.800`).join('')} fill="none" stroke="#0d1011" strokeWidth=".9" />
+    <path d={`M${x1 - 30} ${cy - h}q4-2.500 8 0`} fill="#565f61" />
+    <path d={`M${x0 + L * .44} ${cy - h}v-2H${sx - 3}v2`} fill="none" strokeWidth=".35" />
+    <path d={`M${x1 - 9} ${cy + 1}v${h * .6}M${x1 - 10.5} ${cy + 3}h3M${x1 - 10.5} ${cy + 5}h3`} fill="none" stroke="#e8e2b8" strokeWidth=".35" />
+    <rect x={sx + sw * .3} y={top + sh * .55} width="7" height="3.500" fill="#d8ddd8" stroke="none" /><rect x={sx + sw * .3} y={top + sh * .55 + 1.200} width="7" height="1.100" fill="#a0433a" stroke="none" />
     <path d={`M${sx + 3} ${top + 4}h${sw - lean - 6}`} fill="none" stroke={GLASS} strokeDasharray="1.500 1.500" />
     <path d={`M${sx + sw * .35} ${top}v-9h3M${sx + sw * .5} ${top}v-6M${sx + sw * .66} ${top}v-4`} fill="none" />
     {t.planes && <path d={`M${sx + sw * .2} ${top + sh * .45}h${sw * .85}l-3 2.600h-${sw * .7}z`} />}
@@ -192,9 +199,16 @@ const DRAW = { tank: Tank, air: Jet, navy: Ship, sub: Sub, artillery: Artillery,
 
 export function WeaponArt({ branch, features = '', colour = 'currentColor', tier = 0 }: Props) {
   const Shape = DRAW[branch];
+  // Land equipment and drones wear a mottled camouflage in their nation's colour.
+  const worn = branch === 'artillery' || branch === 'defence' || branch === 'drone' ? `camo-${colour.replace(/\W/g, '')}` : '';
   return (
-    <svg className="weapon-art" viewBox="0 0 144 76" dir="ltr" aria-hidden="true">
-      <Shape f={features.split(',')} c={colour} />
+    <svg className="weapon-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 76" dir="ltr" aria-hidden="true">
+      {worn && <defs><pattern id={worn} width="46" height="30" patternUnits="userSpaceOnUse">
+        <rect width="46" height="30" fill={colour} />
+        <path d="M3 6q6-6 12-2t2 8q-9 5-13 0t-1-6zM27 17q8-5 13 1t-3 9q-10 2-12-2t2-8z" fill="#2b2f1c" opacity=".34" />
+        <path d="M24 2q7-2 10 3t-4 6q-8 0-6-9zM5 20q5-3 9 2t-2 6q-8 1-7-8z" fill="#d9c796" opacity=".2" />
+      </pattern></defs>}
+      <Shape f={features.split(',')} c={worn ? `url(#${worn})` : colour} />
       {Array.from({ length: tier }, (_, i) => <rect key={i} x={4 + i * 9} y="71" width="7" height="3" fill="#e3b65c" />)}
     </svg>
   );

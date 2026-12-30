@@ -11,12 +11,17 @@ export const REVOLT_DAYS = 180;
 /** Guarded days after which a place is integrated: it no longer revolts and pays double. */
 export const INTEGRATE_DAYS = 720;
 
+/** Share of an integrated country's people and production that joins its owner, once. */
+export const ABSORB = 0.5;
+
 /** Makes occupation pay, and makes it cost troops to keep. */
 export class OccupationSystem implements GameSystem {
   readonly id = 'occupation';
   private unguarded: Record<string, number> = {};
   /** Guarded days, keyed by owner@place so a new owner starts again. */
   private guarded: Record<string, number> = {};
+  /** Places whose economy already joined an owner: never split twice. */
+  private absorbed: string[] = [];
   /** Set by the composition root: the player's country is freed by the player, not by this revolt. */
   player: () => string | null | undefined = () => undefined;
 
@@ -25,7 +30,7 @@ export class OccupationSystem implements GameSystem {
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.unguarded = {}; this.guarded = {}; }
+  resetState() { this.unguarded = {}; this.guarded = {}; this.absorbed = []; }
   integrated(place: string) { return (this.guarded[`${territory.ownerOf(place)}@${place}`] ?? 0) >= INTEGRATE_DAYS; }
 
   /** Days left before the place revolts, or undefined while it is guarded. */
@@ -45,6 +50,7 @@ export class OccupationSystem implements GameSystem {
         if (days >= REVOLT_DAYS) { territory.release(place, time?.date); continue; }
         next[place] = days;
       }
+      if ((kept[key] ?? 0) >= INTEGRATE_DAYS && !this.absorbed.includes(place) && economy.absorb(place, owner, ABSORB)) this.absorbed.push(place);
       const s = economy.get(place);
       if (monthly && s) economy.transfer(place, owner, s.gdp.nominal * TRIBUTE * (done ? 2 : 1));
     }
@@ -71,12 +77,13 @@ export class OccupationSystem implements GameSystem {
     this.guarded = kept;
   }
 
-  saveState() { return { version: 1, unguarded: this.unguarded, guarded: this.guarded }; }
+  saveState() { return { version: 1, unguarded: this.unguarded, guarded: this.guarded, absorbed: this.absorbed }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; unguarded?: Record<string, number>; guarded?: Record<string, number> } | null;
+    const s = state as { version?: unknown; unguarded?: Record<string, number>; guarded?: Record<string, number>; absorbed?: string[] } | null;
     if (s?.version !== 1 || !s.unguarded || typeof s.unguarded !== 'object') throw new Error('Invalid occupation state');
     this.unguarded = { ...s.unguarded };
     this.guarded = { ...s.guarded };
+    this.absorbed = [...(s.absorbed ?? [])];
   }
 }
 

@@ -6,11 +6,11 @@ import { economy } from '../economy/EconomySystem';
 const POWERS = ['USA', 'RUS', 'CHN', 'FRA', 'GBR', 'IND', 'PAK', 'PRK', 'ISR'];
 /** Costs are shares of GDP. `anger` is what each power thinks of the step. */
 export const STEPS = [
-  { name: 'برنامج البحث النووي', days: 120, cost: 0.008, anger: 0 },
-  { name: 'تخصيب اليورانيوم', days: 240, cost: 0.02, anger: -12 },
-  { name: 'التجربة النووية', days: 180, cost: 0.025, anger: -25 },
+  { name: 'برنامج البحث النووي', days: 120, cost: 0.025, anger: 0 },
+  { name: 'تخصيب اليورانيوم', days: 240, cost: 0.06, anger: -12 },
+  { name: 'التجربة النووية', days: 180, cost: 0.075, anger: -25 },
 ] as const;
-export const WARHEAD = { days: 90, cost: 0.008 };
+export const WARHEAD = { days: 90, cost: 0.02 };
 
 interface Program { level: number; warheads: number; daysLeft?: number }
 
@@ -30,6 +30,9 @@ export class NuclearSystem implements GameSystem {
   has(country: string) { return this.of(country).level >= STEPS.length; }
   /** A nuclear state cannot be attacked by one without the bomb. */
   deters(defender: string, attacker: string) { return this.has(defender) && !this.has(attacker); }
+
+  /** Every three warheads add a defender to the owner's lands, up to three. */
+  guard(country: string) { return Math.min(3, Math.floor(this.of(country).warheads / 3)); }
 
   /** Starts the next step, or one more warhead once the test is done. */
   start(country: string): boolean {

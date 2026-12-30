@@ -113,6 +113,11 @@ export function DroneArt({ id, c }: { id: string; c: string }) {
       <path d={`M${at + 14} 0h-3M${at + 18} 0l4-3`} fill="none" strokeWidth=".4" />
       {u.tractor && !u.twin && prop(nose + 2, 0, 10)}
       {u.push && prop(booms ? at - chord / 2 - 9 : end - 2, 0, booms ? 9 : 10)}
+      {[1, -1].map((m) => <g key={m} transform={`scale(1 ${m})`}>
+        <circle cx={wingX(.72)} cy={-half * .72} r="2.200" fill={PALE} /><circle cx={wingX(.72)} cy={-half * .72} r="1" fill="#a0433a" stroke="none" />
+        <circle cx={wingX(1)} cy={-half + 1} r=".9" fill={m > 0 ? '#c0392b' : '#2f9e5b'} stroke="none" />
+      </g>)}
+      <circle cx={nose - 18} cy={fw * .9} r="2.600" fill={DARK} /><circle cx={nose - 17.2} cy={fw * .9} r="1" fill={GLASS} stroke="none" />
     </>;
   }
   return <g transform="translate(5 36) scale(.93 .93)" stroke={EDGE} strokeWidth=".55" strokeLinejoin="round" strokeLinecap="round">{body}</g>;

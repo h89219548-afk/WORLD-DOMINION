@@ -232,7 +232,7 @@ export class DiplomacySystem implements GameSystem {
     for(const n of this.negotiations)if((n.status==='open'||n.status==='counteroffer')&&this.day>n.deadlineDay){n.status='expired';n.explanation='Negotiation deadline elapsed.';n.history.push(`${this.date}: proposal expired`);touched=true;}
     for(const s of this.sanctions)if(s.status==='active'&&this.day>=s.reviewDay){s.status='review';touched=true;}
     if(this.day>0&&this.day%30===0){for(const m of this.missions)if(m.status==='active'&&!economy.charge(m.sender,m.annualCostShare/12)){m.effectiveness=clamp(m.effectiveness-2,0,100);touched=true;}}
-    if(this.day>0&&this.day%30===0){for(const [pair,r] of Object.entries(this.relations)){const [a,b]=pair.split('|');if(a&&b)for(const issuer of r.sanctionsBy)economy.develop(issuer===a?b:a,{capacity:-0.002});}}
+    if(this.day>0&&this.day%30===0){const hit=new Set<string>();for(const [pair,r] of Object.entries(this.relations)){const [a,b]=pair.split('|');if(a&&b)for(const issuer of r.sanctionsBy)hit.add(issuer===a?b:a);}for(const target of hit)economy.develop(target,{capacity:-0.001});}
     for(const t of this.treaties)if(t.status==='active'&&t.expiryDay!==undefined&&this.day>=t.expiryDay){t.status='expired';t.history.push(`${this.date}: treaty expired`);touched=true;}
     for (const p of this.aid) {
       if (p.status !== 'active' || this.day < p.nextDeliveryDay || p.deliveredInstallments >= p.installments) continue;

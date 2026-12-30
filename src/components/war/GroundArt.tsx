@@ -19,6 +19,12 @@ function Truck({ c, wheels, cab = 'flat', r = 7 }: { c: string; wheels: number[]
     <path d={shape} fill={c} /><path d={win} fill={GLASS} />
     <path d="M120 45v11M108 50h4M126 50h4" fill="none" />
     <path d="M136 53h5v4h-5z" fill={DARK} /><circle cx="137" cy="50" r="1.100" fill="#ece5b8" />
+    <path d="M133 41h5v1.500M137 39h2.5v7h-2.5z" fill={DARK} />
+    <path d="M101 56V30h3v26" fill={DARK} /><path d="M100.5 30h4v2.500h-4z" fill={DARK} />
+    <rect x="76" y="52.5" width="14" height="7" rx="3" fill={c} /><path d="M79 52.5v7M87 52.5v7" fill="none" />
+    <rect x="93" y="53" width="9" height="6" fill={c} /><path d="M93 56h9M97.5 53v6" fill="none" opacity=".6" />
+    <path d="M110 47h7v3h-7z" fill="none" opacity=".6" /><circle cx="128" cy="47" r="2" fill="none" stroke={PALE} strokeWidth=".7" />
+    <path d="M7 56v8h3v-8z" fill={DARK} /><path d="M7 53h3" stroke="#c0392b" strokeWidth="2" />
     <path d={`M8 56h8v3H8zM${wheels[0]! + r + 2} 55h10v5h-10z`} fill={c} />
     {wheels.map((x) => <g key={x}><path d={`M${x - r - 1.5} 55q1-${r - 1} ${r + 1.5}-${r - 1}t${r + 1.5} ${r - 1}`} fill="none" stroke={c} strokeWidth="1.800" /><Wheel x={x} y={67 - r} r={r} c={c} /></g>)}
   </g>;
@@ -35,6 +41,10 @@ function Tracks({ c, n = 6, from = 12, to = 118 }: { c: string; n?: number; from
     <path d={`M${from} 52V45h${to - from - 12}l14 7z`} fill={c} />
     <path d={`M${from + 2} 52H${to}`} fill="none" strokeWidth="1.400" opacity=".4" />
     <circle cx={to - 4} cy="50" r="1.100" fill="#ece5b8" />
+    {Array.from({ length: 6 }, (_, i) => { const x = from + 6 + i * ((to - from - 24) / 6); return <g key={i}><path d={`M${x} 45.5v6`} fill="none" opacity=".45" /><circle cx={x + 3} cy="50" r=".6" fill={DARK} stroke="none" /></g>; })}
+    <path d={`M${from + 6} 45v-2.5h14v2.5M${to - 30} 45v-2h9v2`} fill={c} />
+    <path d={`M${to} 53q4 1 2 4M${from} 48h-3v4`} fill="none" strokeWidth="1.100" />
+    <rect x={from + 1} y="46" width="3" height="2.500" fill="#c0392b" />
   </g>;
 }
 

@@ -26,6 +26,8 @@ export function ColdWarPanel({ countryId, countries }: { countryId: string; coun
       <div className="hall-card">
         <b>{tr('المعسكر المنافس')}: {name(rival)}</b>
         <small>{tr('دول تابعة لك')}: <bdi>{mine.length}</bdi> · {tr('دول تابعة لهم')}: <bdi>{theirs.length}</bdi></small>
+        {coldWar.outcome() && <b role="status">{tr(coldWar.outcome() === 'won' ? 'انتصرت في الحرب الباردة!' : 'خسرت الحرب الباردة.')}</b>}
+        <small>{tr('الفوز: نصف دول العالم تابعة لك أو تحت حكمك. كل عميل يأخذ راتبا شهريا، والنفوذ دون عملاء يتآكل.')}</small>
         {last && <small role="status">{tr(last.text)}: {name(last.country)}</small>}
       </div>
       <div className="hall-card">

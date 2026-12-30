@@ -16,6 +16,7 @@ export function NuclearPanel({ countryId }: { countryId: string }) {
         {nuclear.has(countryId) && <small>{tr('أنت قوة نووية: لا يهاجمك من لا يملك القنبلة.')} {tr('الرؤوس المصنوعة')}: <bdi>{p.warheads}</bdi></small>}
         {p.daysLeft ? <><progress max={next.days} value={next.days - p.daysLeft} /><small>{tr('الأيام المتبقية')}: <bdi>{p.daysLeft}</bdi></small></>
           : <div className="power-row"><button onClick={() => nuclear.start(countryId)}>{tr(step ? step.name : 'اصنع رأسًا نوويًا')} · <bdi>{(next.cost * 100).toFixed(1)}%</bdi> {tr('من الناتج')}</button></div>}
+        {nuclear.has(countryId) && <small>{tr('كل 3 رؤوس تضيف مدافعا لأراضيك، حتى 3.')}</small>}
         {!!step?.anger && <small>{tr('تحذير: هذه الخطوة تغضب القوى النووية.')}</small>}
       </div>
     </section></div>

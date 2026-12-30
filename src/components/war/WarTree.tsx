@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { number, useLang } from '../../i18n';
 import { economy } from '../../systems/economy/EconomySystem';
 import { arsenal, MAX_FIRE_SUPPORT, modelsOf, priceOf, researchCost, researchDays } from '../../systems/arsenal/ArsenalSystem';
+import { BATCH } from '../../systems/army/ArmySystem';
 import { BRANCHES, FAMILIES, family, modelName, type Branch } from '../../systems/arsenal/weapons';
 import { military, type Point } from '../../systems/military/MilitarySystem';
 import { useSystems } from '../../ui/store';
@@ -39,15 +40,16 @@ export function WarTree({ countryId, home }: { countryId: string; home?: Point }
         const [model, shape] = entry.split('|'), n = i + 1;
         const state = n <= have ? 'done' : n === have + 1 ? (here ? 'busy' : 'open') : 'locked';
         return <button key={model} className={`war-node war-node--${state}`} aria-pressed={tier === n} onClick={() => setPicked(n)}>
-          <WeaponArt branch={branch} features={shape} colour={f.colour} tier={n} /><bdi>{model}</bdi>{arsenal.count(countryId, modelName(entry)) > 0 && <b>×{arsenal.count(countryId, modelName(entry))}</b>}
+          <WeaponArt branch={branch} features={shape} colour={f.colour} tier={n} /><bdi>{model}</bdi>{arsenal.count(countryId, modelName(entry)) > 0 && <b><bdi>{number(arsenal.count(countryId, modelName(entry)) * BATCH[branch])}</bdi></b>}
         </button>;
       })}</div>
       <div className="hall-card war-card">
         <WeaponArt branch={branch} features={features} colour={f.colour} />
         <b><bdi>{name}</bdi></b>
         {tier <= have ? <>
-          <small>{tr('سعر القطعة')} {cost(priceOf(countryId, familyId, tier))}{familyId !== own?.id && <> ({tr('استيراد')})</>} · {tr('القوة')} <bdi>+{tier}</bdi></small>
-          <button className="primary" disabled={!s} onClick={() => arsenal.buy(countryId, familyId, branch, tier, home)}>{tr('اصنع')}</button>
+          <small>{tr('الدفعة')}: <bdi>{number(BATCH[branch])}</bdi> · {tr('سعر الدفعة')} {cost(priceOf(countryId, familyId, tier))}{familyId !== own?.id && <> ({tr('استيراد')})</>} · {tr('القوة')} <bdi>+{tier}</bdi></small>
+          <button className="primary" disabled={!s} onClick={() => arsenal.buy(countryId, familyId, branch, tier, home)}>{tr('اصنع')} <bdi>{number(BATCH[branch])}</bdi></button>
+          <button disabled={!s} onClick={() => { for (let i = 0; i < 10 && arsenal.buy(countryId, familyId, branch, tier, home); i++); }}>{tr('اصنع')} <bdi>{number(BATCH[branch] * 10)}</bdi></button>
         </> : tier > have + 1 ? <span>{tr('مقفول. ابحث المستوى السابق أولًا.')}</span>
           : here && job ? <span><progress max={researchDays(tier)} value={researchDays(tier) - job.daysLeft} /> <bdi>{job.daysLeft}</bdi> {tr('يوماً')}</span>
             : <>

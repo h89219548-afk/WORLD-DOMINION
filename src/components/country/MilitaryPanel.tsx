@@ -36,7 +36,7 @@ export function MilitaryPanel({ countryId, countries }: { date: string; countryI
           const mine = military.all().filter((u) => u.owner === countryId && !u.to && u.at === id).length;
           const defence = military.garrison(id, holder);
           return <p className="row-card" key={id}>{find(id)?.name ?? id}: {tr('قواتك')} {mine} · {tr('الدفاع')} {defence}
-            <button disabled={mine + military.support(countryId, holder) <= defence} onClick={() => { if (military.attack(countryId, id, holder)) war.occupy(countryId, id); }}>{tr('احتل')}</button></p>;
+            <button disabled={mine + military.support(countryId, holder, id) <= defence} onClick={() => { if (military.attack(countryId, id, holder)) war.occupy(countryId, id); }}>{tr('احتل')}</button></p>;
         })}
     </section>
   );

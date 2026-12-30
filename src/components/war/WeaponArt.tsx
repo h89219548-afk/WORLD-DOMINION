@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { JetArt } from './JetArt';
 import { ShipArt } from './ShipArt';
 import { ArtilleryArt, DefenceArt } from './GroundArt';
+import { DroneArt } from './DroneArt';
 import { TankArt } from './TankArt';
 import type { Branch } from '../../systems/arsenal/weapons';
 
@@ -10,7 +11,7 @@ interface Props { branch: Branch; features?: string; colour?: string; tier?: num
 const DARK = '#1c211d', EDGE = '#10140f';
 
 const G = { stroke: EDGE, strokeWidth: .6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
-const RED = '#8f4334', SEA = '#2d648f', GLASS = '#7fb3c9', PALE = '#cfd3c8';
+const RED = '#8f4334', SEA = '#2d648f', GLASS = '#7fb3c9';
 
 const Wheel = ({ x, y, r, c }: { x: number; y: number; r: number; c: string }) =>
   <g><circle cx={x} cy={y} r={r} fill="#15170f" /><circle cx={x} cy={y} r={r * .55} fill={c} /><circle cx={x} cy={y} r={r * .2} fill={DARK} /></g>;
@@ -181,41 +182,12 @@ function Missile({ f, c }: { f: string[]; c: string }) {
   </g>;
 }
 
-function Drone({ f, c }: { f: string[]; c: string }) {
-  const kind = f[0] || 'male';
-  const eye = (x: number) => <circle cx={x} cy="36" r="3" fill={GLASS} />;
-  if (kind === 'delta') return <g {...G} fill={c}><path d="M122 33L38 6H30L34 30H22v12h12L30 66h8L122 39q10-3 0-6z" /><path d="M34 8v18M34 46v18M40 36H112" fill="none" /><path d="M20 26v20" fill="none" strokeWidth="2.5" />{eye(112)}</g>;
-  if (kind === 'stealth') return <g {...G} fill={c}>
-    <path d="M128 36L70 4H56L62 24L44 18L18 30L30 36L18 42L44 54L62 48L56 68H70z" /><path d="M116 36q-12-9-40-7H44v14h32q28 2 40-7z" />
-    <path d="M62 24L100 34M62 48L100 38M44 29H32M44 43H32" fill="none" opacity=".6" /><path d="M86 33q12 0 16 3-4 3-16 3z" fill={DARK} />
-  </g>;
-  if (kind === 'lancet') return <g {...G} fill={c}>
-    <path d="M84 34L70 8h-8l8 26zM84 38L70 64h-8l8-26zM34 34L22 16h-7l5 18zM34 38L22 56h-7l5-18z" />
-    <path d="M18 32h92q18 1 18 4t-18 4H18z" />{eye(122)}<path d="M14 26v20" fill="none" strokeWidth="2.5" />
-  </g>;
-  if (kind === 'jet') return <g {...G} fill={c}>
-    <path d="M136 36L108 31L96 30L50 8H40L48 30H30L18 18h-7l6 18-6 18h7l12-12h18L40 64h10L96 42l12-1z" /><path d="M110 31L98 20h-5l5 11zM110 41L98 52h-5l5-11z" />
-    <path d="M122 36q-8-5-18 0 10 5 18 0z" fill={GLASS} /><path d="M14 32H6v8h8z" fill={DARK} />
-  </g>;
-  const hale = kind === 'hale', boom = kind === 'boom', small = kind === 'small';
-  const span = hale ? 34 : small ? 26 : 33;
-  return <g {...G} fill={c}>
-    <path d={`M${small ? 78 : 76} 33L${hale ? 56 : 66} ${36 - span}h-7L62 33zM${small ? 78 : 76} 39L${hale ? 56 : 66} ${36 + span}h-7L62 39z`} />
-    {boom ? <><path d="M66 24H20M66 48H20" fill="none" strokeWidth="2.6" stroke={c} /><path d="M26 24L16 36L26 48h-7L9 36L19 24z" /></>
-      : <path d="M34 34L20 18h-6l6 18-6 18h6l14-16z" />}
-    <path d={boom ? 'M40 32H98Q116 32 116 36T98 40H40z' : hale ? 'M18 32H92Q104 27 118 30Q132 36 118 42Q104 45 92 40H18z' : 'M16 33H92Q100 29 112 31Q126 36 112 41Q100 43 92 39H16z'} />
-    <path d="M30 36H88" fill="none" opacity=".4" />
-    {eye(boom ? 108 : 112)}
-    {!hale && !small && [20, 52].map((y) => <path key={y} d={`M62 ${y - 1.5}h14l4 1.500-4 1.500H62z`} fill={PALE} />)}
-    {hale ? <path d="M34 30h16v-3H36z" fill={DARK} /> : <path d={boom ? 'M38 26v20' : 'M12 26v20'} fill="none" strokeWidth="2.4" />}
-  </g>;
-}
-
+const Artillery = ({ f, c }: { f: string[]; c: string }) => <ArtilleryArt id={f[0] ?? ''} c={c} />;
+const Defence = ({ f, c }: { f: string[]; c: string }) => <DefenceArt id={f[0] ?? ''} c={c} />;
+const Drone = ({ f, c }: { f: string[]; c: string }) => <DroneArt id={f[0] ?? ''} c={c} />;
 const Tank = ({ f, c }: { f: string[]; c: string }) => <TankArt id={f[0] ?? ''} c={c} />;
 const Jet = ({ f, c }: { f: string[]; c: string }) => <JetArt id={f[0] ?? ''} c={c} />;
 const Ship = ({ f, c }: { f: string[]; c: string }) => <ShipArt id={f[0] ?? ''} c={c} />;
-const Artillery = ({ f, c }: { f: string[]; c: string }) => <ArtilleryArt id={f[0] ?? ''} c={c} />;
-const Defence = ({ f, c }: { f: string[]; c: string }) => <DefenceArt id={f[0] ?? ''} c={c} />;
 const DRAW = { tank: Tank, air: Jet, navy: Ship, sub: Sub, artillery: Artillery, missile: Missile, defence: Defence, drone: Drone };
 
 export function WeaponArt({ branch, features = '', colour = 'currentColor', tier = 0 }: Props) {

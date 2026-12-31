@@ -1,3 +1,4 @@
+import { notice } from '../../ui/controls/notice';
 import { useLang } from '../../i18n';
 import { useState } from 'react';
 import { economy } from '../../systems/economy/EconomySystem';
@@ -11,7 +12,7 @@ export function EstimatesPanel({ s }: { s: PoliticalState }) {
   const { tr } = useLang();
   const [show, setShow] = useState(false);
   const e = economy.get(s.countryId), shares = regionShares(s, e?.regionWeights);
-  const budget = (key: 'educationSpend' | 'healthSpend' | 'socialSpend' | 'infrastructureSpend') => { if (!politics.proposeBudget(s.countryId, { [key]: 0.005 })) alert(tr("يوجد قانون مالية قيد الدراسة أو النظام لا يسمح.")); };
+  const budget = (key: 'educationSpend' | 'healthSpend' | 'socialSpend' | 'infrastructureSpend') => { if (!politics.proposeBudget(s.countryId, { [key]: 0.005 })) notice(tr("يوجد قانون مالية قيد الدراسة أو النظام لا يسمح.")); };
   return <>
     <details><summary>{tr("فئات السكان (تقدير مولّد)")}</summary>
       <p><small>{tr("أرقام تقريبية للمحاكاة وليست بيانات حقيقية. مزاج هذه الفئات ومصالحها يؤثر في نتائج الانتخابات.")}</small></p>

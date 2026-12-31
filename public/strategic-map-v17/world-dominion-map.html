@@ -216,4 +216,12 @@ function tell(p){if(p&&parent!==window)parent.postMessage({type:'WD_MAP_SELECT',
 if(parent!==window){const css=document.createElement('style');css.textContent='#rot,#lang,header b{display:none!important}';document.head.append(css);
 window.addEventListener('message',e=>{const d=e.data;if(e.origin!==location.origin||e.source!==parent||!d||d.type!=='WD_GAME_FOCUS'||d.version!==1)return;const m=mid[d.code],c=m&&m.a?{x:m.x/m.a,y:m.y/m.a,w:Math.sqrt(m.a)}:L[d.code];if(c)focus(c.x,c.y,Math.max(c.w*1.3,8))});
 parent.postMessage({type:'WD_MAP_LOADED',version:1},location.origin)}
-</script></body></html>
+</script><script>(()=>{const sel=document.getElementById('layer');if(!sel)return;
+const css=document.createElement('style');css.textContent='#layer{display:none!important}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input{user-select:text}#lpop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:8px;background:#0008}#lpop div{display:flex;flex-direction:column;gap:4px;width:min(300px,100%);max-height:100%;overflow:auto;padding:8px;background:#3a2e1e;border:2px solid #bcb66b;border-radius:12px;direction:rtl}#lpop button{flex:none;min-height:40px;text-align:start}#lpop button.on{background:#bcb66b;color:#2a2116;font-weight:700}';document.head.append(css);
+const btn=document.createElement('button');btn.id='lbtn';btn.type='button';const label=()=>btn.textContent=(sel.options[sel.selectedIndex]||sel.options[0]).textContent+' ▾';label();sel.after(btn);
+new MutationObserver(label).observe(sel,{subtree:true,childList:true,characterData:true});sel.addEventListener('change',label);
+btn.onclick=()=>{const pop=document.createElement('div');pop.id='lpop';const box=document.createElement('div');pop.append(box);pop.onclick=()=>pop.remove();
+for(const o of sel.options){const b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.disabled=o.disabled;b.className=o.selected?'on':'';b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('input'));sel.dispatchEvent(new Event('change'));pop.remove()};box.append(b)}
+document.body.append(pop)};
+addEventListener('contextmenu',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()});})();</script>
+</body></html>

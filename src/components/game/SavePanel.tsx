@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { ask } from '../../ui/ask';
 import '../power/power.css';
 import { useCallback, useEffect, useState } from 'react';
@@ -34,9 +35,9 @@ export function SavePanel({ saves, canSave, nameOf, onLoad }: { saves: SaveManag
     <details className="game" open>
       <summary>{tr('الحفظ والتحميل')}</summary>
       <label>{tr('الحفظ التلقائي')}
-        <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+        <GameSelect value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
           {[0, 1, 5, 15].map((m) => <option key={m} value={m}>{m ? `${m} ${tr('دقيقة')}` : tr('معطل')}</option>)}
-        </select>
+        </GameSelect>
       </label>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('اسم الحفظ')} />
       <button disabled={!canSave} onClick={() => void run(saves.save(name), tr('تم الحفظ'))}>{tr('حفظ جديد')}</button>

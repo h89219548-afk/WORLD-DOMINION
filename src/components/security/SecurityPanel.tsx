@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { MAX_BASES, security } from '../../systems/security/SecuritySystem';
@@ -19,10 +20,10 @@ export function SecurityPanel({ countryId, countries }: { countryId: string; cou
     <div className="hall-wrap"><section className="hall power">
       <div className="hall-card">
         <b>{tr('القواعد العسكرية')} <bdi dir="ltr">{bases.length}/{MAX_BASES}</bdi></b>
-        <select value={host} onChange={(e) => setHost(e.target.value)}>
+        <GameSelect value={host} onChange={(e) => setHost(e.target.value)}>
           <option value="">{tr('اختر دولة')}</option>
           {countries.filter((c) => c.id !== countryId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </GameSelect>
         {host && <><button className="primary" disabled={!!why} onClick={() => { security.build(countryId, host); setHost(''); }}>{tr('ابنِ قاعدة')}</button>{why && <small>{tr(why)}</small>}</>}
         {bases.map((id) => <div key={id} className="power-row">
           <span>{name(id)} · {tr('وحدات')} <bdi>{security.unitsAt(countryId, id)}</bdi></span>

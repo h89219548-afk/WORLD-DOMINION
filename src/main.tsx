@@ -9,6 +9,10 @@ import './styles/global.css';
 import './styles/country-flag.css';
 import './app/app.css';
 import './ui/shell.css';
+import './ui/controls/controls.css';
+
+// No long-press or right-click browser menu, except where text is typed.
+window.addEventListener('contextmenu', (e) => { if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault(); });
 
 initNative();
 initLandscape();

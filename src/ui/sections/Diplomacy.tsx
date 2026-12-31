@@ -1,3 +1,4 @@
+import { GameSelect } from '../controls/GameSelect';
 import { ask } from '../ask';
 import '../../components/power/power.css';
 import { useMemo, useState } from 'react';
@@ -71,13 +72,13 @@ export function Diplomacy({ countryId, countries, date }: { countryId: string; c
         <p>{tr('النفوذ الدبلوماسي:')} <bdi>{diplomacy.influence(countryId).diplomatic}</bdi>/100 · {tr('السمعة:')} <bdi>{diplomacy.influence(countryId).reputation}</bdi>/100</p>
         <div className="field-stack">
           <label>{tr('توجه السياسة الخارجية')}</label>
-          <select value={policy.orientation} onChange={e => diplomacy.setForeignPolicy(countryId, { orientation: e.target.value as ForeignPolicyOrientation })}>
+          <GameSelect value={policy.orientation} onChange={e => diplomacy.setForeignPolicy(countryId, { orientation: e.target.value as ForeignPolicyOrientation })}>
             {(['neutralism','nonAlignment','regionalCooperation','internationalCooperation','economicDiplomacy','strategicPartnerships','defensiveDiplomacy','influence','isolationism','multilateralism','greatPowerCompetition','regionalLeadership'] as ForeignPolicyOrientation[]).map(v => <option key={v} value={v}>{v}</option>)}
-          </select>
+          </GameSelect>
           <label>{tr('الشخصية الدبلوماسية')}</label>
-          <select value={policy.personality} onChange={e => diplomacy.setForeignPolicy(countryId, { personality: e.target.value as DiplomaticPersonality })}>
+          <GameSelect value={policy.personality} onChange={e => diplomacy.setForeignPolicy(countryId, { personality: e.target.value as DiplomaticPersonality })}>
             {(['cooperative','neutral','cautious','pragmatic','regionalist','economic','isolationist','multilateralist','competitive'] as DiplomaticPersonality[]).map(v => <option key={v} value={v}>{v}</option>)}
-          </select>
+          </GameSelect>
         </div>
       </section>
       <section className="card">
@@ -100,9 +101,9 @@ export function Diplomacy({ countryId, countries, date }: { countryId: string; c
           <div className="field-stack">
             <label>{tr('مقترح اتفاق جديد')}</label>
             <input value={proposalTitle} onChange={e => setProposalTitle(e.target.value)} maxLength={90} />
-            <select value={proposalKind} onChange={e => setProposalKind(e.target.value as TreatyKind)}>
+            <GameSelect value={proposalKind} onChange={e => setProposalKind(e.target.value as TreatyKind)}>
               {(['trade','economic','nonAggression','science','environment','infrastructure','culture','resourceSharing','borderCooperation','friendship'] as TreatyKind[]).map(k => <option key={k} value={k}>{k}</option>)}
-            </select>
+            </GameSelect>
             <button disabled={!target || !proposalTitle.trim()} onClick={submitProposal}>{tr('إرسال المقترح للتفاوض')}</button>
           </div>
           {result && <p role="status">{tr(result)}</p>}

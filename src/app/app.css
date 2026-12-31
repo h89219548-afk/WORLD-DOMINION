@@ -52,5 +52,5 @@
 .stats-grid .stat b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .stats-grid .stat small, .row-card small { color: var(--muted); }
 .field-stack { display: grid; gap: 8px; margin-top: 12px; }
-.field-stack input, .field-stack select { width: 100%; min-height: 40px; padding: 8px 10px; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 7px; }
+.field-stack input, .field-stack .game-select { width: 100%; min-height: 40px; padding: 8px 10px; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 7px; }
 .row-card > div:first-child { min-width: min(100%, 220px); flex: 1; }

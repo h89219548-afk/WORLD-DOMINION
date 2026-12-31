@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useSyncExternalStore } from 'react';
 import { economy, population } from '../../systems/economy/EconomySystem';
 import { politics } from '../../systems/politics/PoliticalSystem';
@@ -19,9 +20,9 @@ export function StatStrip({ countryId, speeds, speed, onSpeed }: { countryId: st
   return (
     <div className="strip">
       {items.map(([k, v]) => <span key={k}><small>{k === 'المال' && '💰 '}{tr(k)}</small> <b dir="ltr">{v}</b></span>)}
-      <select aria-label={tr('سرعة اللعبة')} value={speed} onChange={(x) => onSpeed(Number(x.target.value))}>
+      <GameSelect aria-label={tr('سرعة اللعبة')} value={speed} onChange={(x) => onSpeed(Number(x.target.value))}>
         {speeds.map((s) => <option key={s} value={s}>×{s}</option>)}
-      </select>
+      </GameSelect>
     </div>
   );
 }

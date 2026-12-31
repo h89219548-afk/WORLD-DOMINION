@@ -9,6 +9,7 @@
 .shell__top strong { color: var(--brass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-inline-end: auto; flex: 0 1 auto; min-width: 0; }
 .shell__top .strip { display: flex; align-items: center; gap: 14px; overflow-x: auto; white-space: nowrap; min-width: 0; flex: 0 1 auto; scrollbar-width: none; }
 .strip small { color: var(--muted); }
+.strip .game-select { position: sticky; inset-inline-end: 0; flex: none; z-index: 1; }
 .shell__nav { grid-area: nav; display: flex; flex-direction: column; gap: 2px; padding: 6px; overflow-y: auto; overflow-x: hidden; background: var(--surface); border-inline-end: 1px solid var(--line); }
 .shell__nav button { display: flex; flex: none; align-items: center; gap: .75rem; padding: 0 13px; background: none; border-color: transparent; white-space: nowrap; overflow: hidden; text-align: start; min-height: 42px; }
 .shell__nav button span { display: none; }

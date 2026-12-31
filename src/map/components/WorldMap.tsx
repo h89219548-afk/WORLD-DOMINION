@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLang } from '../../i18n';
 import { displayName } from '../MapDataAdapter';
@@ -100,10 +101,10 @@ export default function WorldMap({ controller, config, repository, selectedId, o
         {tool('layers', 'الطبقات', () => setOptions(!options), options)}
       </div>
       {options && <div className={styles.options}>
-        <label>{tr('وضع الخريطة')}<select value={mode} onChange={(e) => setMode(e.target.value as MapMode)}>
+        <label>{tr('وضع الخريطة')}<GameSelect value={mode} onChange={(e) => setMode(e.target.value as MapMode)}>
           {MAP_MODES.map((m) => <option key={m.id} value={m.id}>{tr(m.label)}</option>)}
-        </select></label>
-        <label>{tr('شبكة العلاقات الدبلوماسية')}<select value={diplomacyLinkMode} onChange={(e) => setDiplomacyLinkMode(e.target.value as DiplomacyLinkMode)}>
+        </GameSelect></label>
+        <label>{tr('شبكة العلاقات الدبلوماسية')}<GameSelect value={diplomacyLinkMode} onChange={(e) => setDiplomacyLinkMode(e.target.value as DiplomacyLinkMode)}>
           <option value="all">{tr('كل الروابط')}</option>
           <option value="relations">{tr('العلاقات الثنائية')}</option>
           <option value="treaties">{tr('المعاهدات النشطة')}</option>
@@ -113,18 +114,18 @@ export default function WorldMap({ controller, config, repository, selectedId, o
           <option value="missions">{tr('البعثات الدبلوماسية')}</option>
           <option value="organizations">{tr('المنظمات الدولية')}</option>
           <option value="aid">{tr('المساعدات النشطة')}</option>
-        </select></label>
-        <label>{tr('جودة الأداء')}<select value={quality} onChange={(e) => setQuality(e.target.value as MapQuality)}>
+        </GameSelect></label>
+        <label>{tr('جودة الأداء')}<GameSelect value={quality} onChange={(e) => setQuality(e.target.value as MapQuality)}>
           <option value="automatic">{tr('تلقائي')}</option>
           <option value="low">{tr('منخفضة')}</option>
           <option value="medium">{tr('متوسطة')}</option>
           <option value="high">{tr('مرتفعة')}</option>
-        </select></label>
+        </GameSelect></label>
         <small>{tr('الجودة الفعلية:')} {tr(effectiveQuality === 'low' ? 'منخفضة' : effectiveQuality === 'high' ? 'مرتفعة' : 'متوسطة')}</small>
-        <label>{tr('مستوى التفاصيل')}<select value={detail} onChange={(e) => setDetail(e.target.value)}>
+        <label>{tr('مستوى التفاصيل')}<GameSelect value={detail} onChange={(e) => setDetail(e.target.value)}>
           <option value="auto">{tr('الدول والأقاليم')}</option>
           <option value="countries">{tr('الدول فقط')}</option>
-        </select></label>
+        </GameSelect></label>
         {controller.layers.list().map((layer) => <label className={styles.check} key={layer.id}>
           <input type="checkbox" checked={layer.visible} onChange={(e) => controller.setLayerVisible(layer.id, e.target.checked)} />{tr(layer.title)}
         </label>)}

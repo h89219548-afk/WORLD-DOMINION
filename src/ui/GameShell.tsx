@@ -1,3 +1,4 @@
+import { GameSelect } from './controls/GameSelect';
 import { war } from '../systems/war/WarSystem';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CountryFlag } from '../components/common/CountryFlag';
@@ -367,7 +368,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         <time dir="ltr">{clock.date}</time>
         <button onClick={() => engine.toggle()} aria-label={tr(clock.paused ? 'استئناف' : 'إيقاف مؤقت')}><Icon name={clock.paused ? 'play' : 'pause'} /></button>
         {!mobile && playerId && <StatStrip countryId={playerId} speeds={engine.config.clock.speeds} speed={clock.speed} onSpeed={(s) => engine.setSpeed(s)} />}
-        {mobile && <select aria-label={tr('سرعة اللعبة')} value={clock.speed} onChange={(e) => engine.setSpeed(Number(e.target.value))}>{engine.config.clock.speeds.map((s) => <option key={s} value={s}>×{s}</option>)}</select>}
+        {mobile && <GameSelect aria-label={tr('سرعة اللعبة')} value={clock.speed} onChange={(e) => engine.setSpeed(Number(e.target.value))}>{engine.config.clock.speeds.map((s) => <option key={s} value={s}>×{s}</option>)}</GameSelect>}
         <button onClick={toggle} aria-label={next === 'EN' ? 'English' : 'العربية'}>{next}</button>
         {!mobile && <button onClick={() => dispatch({ type: 'toggleInfo' })} aria-pressed={layout.info} aria-label={tr('لوحة الدولة')}><Icon name="info" /></button>}
       </header>

@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { AGENT_COST, CLIENT, coldWar, FUND_COST, MAX_AGENTS } from '../../systems/coldwar/ColdWarSystem';
@@ -32,10 +33,10 @@ export function ColdWarPanel({ countryId, countries }: { countryId: string; coun
       </div>
       <div className="hall-card">
         <b>{tr('النفوذ')}</b>
-        <select value={picked} onChange={(e) => setPicked(e.target.value)}>
+        <GameSelect value={picked} onChange={(e) => setPicked(e.target.value)}>
           <option value="">{tr('اختر دولة')}</option>
           {countries.filter((c) => c.id !== countryId && c.id !== rival).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </GameSelect>
         {picked && <>
           <progress max={200} value={coldWar.influence(picked) + 100} />
           <small><bdi dir="ltr">{coldWar.influence(picked)}</bdi> / <bdi>{CLIENT}</bdi> · {tr('العملاء')}: <bdi>{coldWar.agents(picked)}/{MAX_AGENTS}</bdi></small>

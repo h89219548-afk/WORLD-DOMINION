@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { diplomacy } from '../../systems/diplomacy/DiplomacySystem';
@@ -55,10 +56,10 @@ export function Relations({ countryId, countries }: { countryId: string; countri
     <div className="hall-wrap"><section className="hall power">
       <div className="hall-card">
         <b>{tr('مستوى العلاقات')}</b>
-        <select value={picked} onChange={(e) => { setPicked(e.target.value); setNote(''); }}>
+        <GameSelect value={picked} onChange={(e) => { setPicked(e.target.value); setNote(''); }}>
           <option value="">{tr('اختر دولة')}</option>
           {countries.filter((c) => c.id !== countryId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </GameSelect>
       </div>
       {detail}
       <div className="hall-card">

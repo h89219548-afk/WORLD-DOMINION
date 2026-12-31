@@ -1,3 +1,4 @@
+import { GameSelect } from '../../ui/controls/GameSelect';
 import { useState } from 'react';
 import { useLang } from '../../i18n';
 import { DICTATOR_LOYALTY, MAX_GUARD, OPS, power, RULE_AT, UNION_APPROVAL, UNION_AT, type Op } from '../../systems/power/PowerSystem';
@@ -59,20 +60,20 @@ export function PowerPanel({ countryId, countries }: { countryId: string; countr
         {!r.members ? <small>{tr('التيار الديني يحتاج نفوذ')} <bdi>{RULE_AT}%</bdi>. {tr('الإعلان يحتاج حكمًا دينيًا ونفوذ')} <bdi>{UNION_AT}%</bdi> {tr('ورضا')} <bdi>{UNION_APPROVAL}%</bdi>.</small> : <>
           <b>{tr(UNION_NAME[faith])}: <bdi>{r.members.length + 1}</bdi> {tr('دولة')}</b>
           {r.members.length > 0 && <small>{r.members.map((id) => countries.find((c) => c.id === id)?.name ?? id).join('، ')}</small>}
-          <select value={guest} onChange={(e) => setGuest(e.target.value)}>
+          <GameSelect value={guest} onChange={(e) => setGuest(e.target.value)}>
             <option value="">{tr('ادعُ دولة للانضمام')}</option>
             {countries.filter((c) => c.id !== countryId && faithOf(c.id) === faith && !power.isClient(countryId, c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </GameSelect>
           {guest && <button onClick={() => { const result = power.invite(countryId, guest); setNote(result === 'joined' ? 'قبلت الدعوة' : result === 'refused' ? 'رفضت الدعوة' : 'انتظر قبل دعوتها من جديد'); }}>{tr('أرسل الدعوة')}</button>}
           {note && <small role="status">{tr(note)}</small>}
         </>}
       </div>}
       <div className="hall-card">
         <b>{tr('عمليات سرية')}</b>
-        <select value={target} onChange={(e) => { setTarget(e.target.value); setNote(''); }}>
+        <GameSelect value={target} onChange={(e) => { setTarget(e.target.value); setNote(''); }}>
           <option value="">{tr('اختر دولة')}</option>
           {countries.filter((c) => c.id !== countryId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </GameSelect>
         {target && <>
           <div className="power-row">{(Object.keys(OPS) as Op[]).map((op) => <button key={op} disabled={!!power.blocked(countryId, target, op)}
             onClick={confirmed('إذا انكشفت العملية ستُفرض عليك عقوبات. متابعة؟', () => setNote(power.operate(countryId, target, op) === 'done' ? 'نجحت العملية' : 'فشلت العملية'))}>{tr(OP_TITLE[op])}</button>)}</div>

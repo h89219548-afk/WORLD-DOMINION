@@ -1,7 +1,7 @@
 import { number, useLang } from '../../i18n';
 import { BRANCHES } from '../../systems/arsenal/weapons';
 import { air } from '../../systems/air/AirSystem';
-import { army, armyName, BASE_SOLDIERS, TROOPS, type Equipment } from '../../systems/army/ArmySystem';
+import { army, armyName, BASE_SOLDIERS, RANKS, TROOPS, type Equipment } from '../../systems/army/ArmySystem';
 import { economy } from '../../systems/economy/EconomySystem';
 import { military } from '../../systems/military/MilitarySystem';
 import { coastal, naval } from '../../systems/naval/NavalSystem';
@@ -82,6 +82,7 @@ export function ArmyCard({ countryId, target, nameOf, onPick, onMove, onClose }:
     {head(armyName(unit.num ?? unit.id, tr))}
     {units.length > 1 && <div className="army-tabs">{units.map((u) => <button key={u.id} aria-pressed={u.id === unit.id} onClick={() => onPick({ ids: [u.id, ...target.ids.filter((i) => i !== u.id)] })}>{armyName(u.num ?? u.id, tr)}</button>)}</div>}
     <small><bdi>{place(unit.at, unit.region)}</bdi>{unit.to && <> ← <bdi>{place(unit.to, unit.toRegion)}</bdi> · {tr('الأيام المتبقية')}: <bdi>{unit.days - unit.progress}</bdi></>}</small>
+    <small>{tr(RANKS[army.rank(unit.id)]!)} <bdi>{'★'.repeat(army.rank(unit.id))}</bdi> · {tr('معارك رابحة')}: <bdi>{army.victoriesOf(unit.id)}</bdi></small>
     <button className="army-move" disabled={!!unit.to} onClick={() => onMove(unit.id)}>{tr('حرّك الجيش')}</button>
     <div className="army-group">
       <b>{tr('الجنود')}: <bdi>{number(army.soldiers(unit.id))}</bdi> · {tr('قوة إضافية')} <bdi>+{army.bonus([unit])}</bdi></b>

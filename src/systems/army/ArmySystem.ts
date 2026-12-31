@@ -37,6 +37,10 @@ type Troops = Partial<Record<TroopId, number>>;
 
 export interface Losses { armies: number; soldiers: number; equipment: Partial<Record<Branch, number>> }
 
+/** Battles won to earn each rank, and the ranks themselves. A rank is worth one point in battle. */
+export const WINS_PER_RANK = 3;
+export const RANKS = ['جيش جديد', 'جيش متمرس', 'جيش النخبة', 'جيش أسطوري'];
+
 /** What each land army is made of. The armies themselves are the military system's units. */
 export class ArmySystem implements GameSystem {
   readonly id = 'army';
@@ -51,7 +55,7 @@ export class ArmySystem implements GameSystem {
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.troops = {}; this.gear = {}; this.spied = {}; this.day = 0; this.report = {}; this.changed(); }
+  resetState() { this.troops = {}; this.gear = {}; this.spied = {}; this.day = 0; this.report = {}; this.worn = {}; this.wins = {}; this.changed(); }
 
   troopsOf(unit: number): Record<TroopId, number> {
     const t = this.troops[unit] ?? {};
@@ -65,7 +69,7 @@ export class ArmySystem implements GameSystem {
       const t = this.troops[u.id] ?? {};
       const weighted = TROOPS.reduce((n, k) => n + (t[k.id] ?? 0) * k.weight, 0);
       const pieces = Object.values(this.gear[u.id] ?? {}).reduce((a, b) => a + b, 0);
-      return sum + Math.min(MAX_BONUS, Math.floor(weighted / PER_POINT) + Math.floor(pieces / GEAR_PER_POINT));
+      return sum + Math.min(MAX_BONUS, Math.floor(weighted / PER_POINT) + Math.floor(pieces / GEAR_PER_POINT)) + this.rank(u.id);
     }, 0);
   }
 
@@ -125,47 +129,76 @@ export class ArmySystem implements GameSystem {
   /** What the last battle cost each side. */
   report: Record<string, Losses> = {};
 
-  /** Call while the fallen armies still exist: their soldiers and whole batches of equipment are gone. */
+  private wins: Record<number, number> = {};
+  victoriesOf(unit: number) { return this.wins[unit] ?? 0; }
+  rank(unit: number) { return Math.min(RANKS.length - 1, Math.floor(this.victoriesOf(unit) / WINS_PER_RANK)); }
+  honour(units: readonly Unit[]) {
+    for (const u of units) this.wins = { ...this.wins, [u.id]: this.victoriesOf(u.id) + 1 };
+    this.changed();
+  }
+
+  /** Pieces lost but not yet adding up to a whole purchase, by owner and branch. */
+  private worn: Record<string, number> = {};
+
+  /** Call while the fallen armies still exist: their soldiers and equipment are gone. */
   casualties(lost: readonly Unit[]) {
-    const report: Record<string, Losses> = {}, models = new Map<string, { owner: string; model: string; branch: Branch; pieces: number }>();
+    const report: Record<string, Losses> = {}, pieces = new Map<string, { owner: string; branch: Branch; count: number }>();
     for (const u of lost) {
       const side = (report[u.owner] ??= { armies: 0, soldiers: 0, equipment: {} });
       side.armies++;
       side.soldiers += this.soldiers(u.id);
       for (const e of this.equipmentOf(u.owner, u.id)) {
-        const key = `${u.owner}|${e.model}`, entry = models.get(key) ?? { owner: u.owner, model: e.model, branch: e.branch, pieces: 0 };
-        entry.pieces += e.count;
-        models.set(key, entry);
+        const key = `${u.owner}|${e.branch}`, entry = pieces.get(key) ?? { owner: u.owner, branch: e.branch, count: 0 };
+        entry.count += e.count;
+        pieces.set(key, entry);
       }
     }
-    for (const m of models.values()) {
-      const batches = Math.floor(m.pieces / BATCH[m.branch]);
-      if (!batches) continue;
-      arsenal.lose(m.owner, m.model, batches);
-      const side = report[m.owner]!;
-      side.equipment[m.branch] = (side.equipment[m.branch] ?? 0) + batches * BATCH[m.branch];
+    for (const u of lost) { delete this.troops[u.id]; delete this.gear[u.id]; delete this.wins[u.id]; }
+    for (const [key, p] of pieces) {
+      report[p.owner]!.equipment[p.branch] = p.count;
+      // The stock is counted in purchases, so small losses add up until one is gone.
+      const total = (this.worn[key] ?? 0) + p.count, size = BATCH[p.branch];
+      this.worn = { ...this.worn, [key]: total % size };
+      for (let n = Math.floor(total / size); n > 0; n--) {
+        const [most] = this.stock(p.owner, [p.branch]).sort((x, y) => y.count - x.count);
+        if (!most) break;
+        arsenal.lose(p.owner, most.model, 1);
+        this.trim(p.owner, most.model, lost);
+      }
     }
-    for (const u of lost) { delete this.troops[u.id]; delete this.gear[u.id]; }
     this.report = report;
     this.changed();
+  }
+  /** Surviving armies cannot hold more of a model than is left. */
+  private trim(owner: string, model: string, lost: readonly Unit[]) {
+    const size = this.stock(owner, LAND).find((e) => e.model === model)?.count ?? 0;
+    const alive = military.all().filter((u) => u.owner === owner && !lost.includes(u));
+    let over = alive.reduce((n, u) => n + this.assigned(u.id, model), 0) - size;
+    for (const u of alive) {
+      const mine = this.assigned(u.id, model);
+      if (over <= 0 || !mine) continue;
+      const cut = Math.min(mine, over);
+      this.gear = { ...this.gear, [u.id]: { ...this.gear[u.id], [model]: mine - cut } };
+      over -= cut;
+    }
   }
 
   /** Forgets armies that no longer exist. */
   update(clock?: { day: number }) {
     this.day = clock?.day ?? this.day;
     const alive = new Set(military.all().map((u) => u.id));
-    const gone = [...Object.keys(this.troops), ...Object.keys(this.gear)].filter((id) => !alive.has(Number(id)));
+    const gone = [...Object.keys(this.troops), ...Object.keys(this.gear), ...Object.keys(this.wins)].filter((id) => !alive.has(Number(id)));
     if (!gone.length) return;
     const keep = <T>(r: Record<number, T>) => Object.fromEntries(Object.entries(r).filter(([id]) => alive.has(Number(id)))) as Record<number, T>;
-    this.troops = keep(this.troops); this.gear = keep(this.gear);
+    this.troops = keep(this.troops); this.gear = keep(this.gear); this.wins = keep(this.wins);
     this.changed();
   }
 
-  saveState() { return { version: 1, troops: this.troops, gear: this.gear, spied: this.spied, day: this.day }; }
+  saveState() { return { version: 1, troops: this.troops, gear: this.gear, spied: this.spied, day: this.day, worn: this.worn, wins: this.wins }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; troops?: Record<number, Troops>; gear?: Record<number, Record<string, number>>; spied?: Record<string, number>; day?: number } | null;
+    const s = state as { version?: unknown; troops?: Record<number, Troops>; gear?: Record<number, Record<string, number>>; spied?: Record<string, number>; day?: number; worn?: Record<string, number>; wins?: Record<number, number> } | null;
     if (s?.version !== 1 || !s.troops || typeof s.troops !== 'object') throw new Error('Invalid army state');
-    this.troops = structuredClone(s.troops); this.gear = structuredClone(s.gear ?? {}); this.spied = { ...s.spied }; this.day = s.day ?? 0; this.changed();
+    this.troops = structuredClone(s.troops); this.gear = structuredClone(s.gear ?? {}); this.spied = { ...s.spied }; this.day = s.day ?? 0; this.worn = { ...s.worn }; this.wins = { ...s.wins }; this.changed();
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;

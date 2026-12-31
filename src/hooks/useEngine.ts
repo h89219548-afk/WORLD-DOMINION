@@ -15,6 +15,7 @@ import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
 import { gap, neighbours, provincesOf } from '../systems/war/geo';
 import { air } from '../systems/air/AirSystem';
+import { decisions } from '../systems/events/DecisionSystem';
 import { events } from '../systems/events/EventsSystem';
 import { naval } from '../systems/naval/NavalSystem';
 import { army } from '../systems/army/ArmySystem';
@@ -48,6 +49,7 @@ export function useEngine(repository: GeoRepository) {
       return found ? { region: at, point: [found[1], found[2]] } : undefined;
     };
     military.bonus = (units) => army.bonus(units);
+    military.victors = (units) => army.honour(units);
     military.casualties = (lost, attacker) => {
       army.casualties(lost);
       const me = engine.state.getState().player.activeCountryId, mine = me ? army.report[me] : undefined;
@@ -70,8 +72,8 @@ export function useEngine(repository: GeoRepository) {
       // Retaking your own land, or fighting someone who does not hold it, meets only one militia.
       if (holder !== owner || (owner !== place && place === engine.state.getState().player.activeCountryId)) return 1;
       const s = economy.get(place), people = s ? population(s) : 0;
-      // A country fought province by province is already sized by how many provinces it has.
-      const militia = provincesOf(place).length ? 1 : people > 1e8 ? 5 : people > 3e7 ? 4 : people > 8e6 ? 3 : people > 2e6 ? 2 : 1;
+      // A country fought province by province is fought many times, so each fight is a little smaller.
+      const militia = provincesOf(place).length ? (people > 1e8 ? 4 : people > 3e7 ? 3 : 2) : people > 1e8 ? 5 : people > 3e7 ? 4 : people > 8e6 ? 3 : people > 2e6 ? 2 : 1;
       return militia + worldOrder.defenceBonus(owner) + nuclear.guard(owner);
     };
     // Debt above two years of output: the player can no longer pay a large army.
@@ -112,6 +114,8 @@ export function useEngine(repository: GeoRepository) {
     engine.register(naval);
     air.player = power.player;
     engine.register(air);
+    decisions.player = power.player;
+    engine.register(decisions);
     events.player = power.player;
     engine.register(events);
     // Last, so it is restored after the systems whose changes it records.

@@ -5,6 +5,8 @@ import { economy } from '../economy/EconomySystem';
 import { seededUnit } from '../politics/model';
 
 export const EVENT_DAYS = 45;
+/** An event does not return until this many others have happened. */
+export const RECENT = 7;
 interface WorldEvent { title: string; category: Category; gain?: { capacity?: number; productivity?: number; energy?: number; food?: number }; money?: number }
 /** `money` is a share of monthly GDP added to the treasury. */
 export const EVENTS: readonly WorldEvent[] = [
@@ -27,18 +29,23 @@ export class EventsSystem implements GameSystem {
   readonly id = 'events';
   player: () => string | null | undefined = () => undefined;
 
+  /** The last few events, so the same news does not keep coming. */
+  private recent: string[] = [];
+
   init() {}
-  dispose() {}
-  resetState() {}
+  dispose() { this.resetState(); }
+  resetState() { this.recent = []; }
   update({ day }: ClockSnapshot) {
     const me = this.player();
     if (!me || !day || day % EVENT_DAYS || !economy.get(me)) return;
-    const event = EVENTS[Math.floor(seededUnit(`${me}:event:${day}`) * EVENTS.length)]!;
+    const fresh = EVENTS.filter((e) => !this.recent.includes(e.title));
+    const event = fresh[Math.floor(seededUnit(`${me}:event:${day}`) * fresh.length)]!;
+    this.recent = [...this.recent, event.title].slice(-RECENT);
     if (event.gain) economy.develop(me, event.gain);
     if (event.money) economy.earn(me, economy.get(me)!.gdp.nominal * event.money);
     chronicle.add({ category: event.category, title: event.title, a: me });
   }
-  saveState() { return { version: 1 }; }
-  loadState() {}
+  saveState() { return { version: 1, recent: this.recent }; }
+  loadState(state: unknown) { this.recent = [...((state as { recent?: string[] } | null)?.recent ?? [])]; }
 }
 export const events = new EventsSystem();

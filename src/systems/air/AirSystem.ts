@@ -9,7 +9,9 @@ import { seededUnit } from '../politics/model';
 import { war } from '../war/WarSystem';
 
 /** Days between the player's strikes on one enemy, between enemy raids, and until a lost enemy wing is replaced. */
-export const STRIKE_DAYS = 30, RAID_DAYS = 60, WING_DAYS = 180;
+export const STRIKE_DAYS = 30, RAID_DAYS = 60, WING_DAYS = 90;
+/** An AI wing counts for this much; the player adds aircraft on top of ten. */
+export const AI_WING = 15;
 
 /** `won`: the enemy lost a wing. `bombed`: the bombers got through. `lost`: intercepted. `shot`: air defence. */
 export type AirResult = 'won' | 'bombed' | 'lost' | 'shot';
@@ -39,9 +41,9 @@ export class AirSystem implements GameSystem {
     const own = military.forces(country).air;
     if (country === this.player()) return own;
     const gdp = this.gdp(country);
-    return Math.max(0, Math.max(own, gdp ? Math.min(6, 1 + Math.floor(gdp / 3e11)) : 0) - (this.downed[country] ?? 0));
+    return Math.max(0, Math.max(own, gdp ? Math.min(8, 2 + Math.floor(gdp / 2e11)) : 0) - (this.downed[country] ?? 0));
   }
-  strength(country: string) { return this.wings(country) * 10 + this.pieces(country, ['air', 'drone']); }
+  strength(country: string) { return this.wings(country) * (country === this.player() ? 10 : AI_WING) + this.pieces(country, ['air', 'drone']); }
   /** Chance that air defence brings a raid down, never above 70%. */
   defence(country: string): number {
     const guns = this.pieces(country, ['defence']) + (country === this.player() ? 0 : Math.min(6, Math.floor(this.gdp(country) / 4e11)));
@@ -58,7 +60,7 @@ export class AirSystem implements GameSystem {
   private sortie(from: string, on: string): AirResult {
     const roll = (who: string) => seededUnit(`${from}>${on}:${who}:air:${this.day}`);
     let result: AirResult = 'bombed';
-    if (this.wings(on)) result = this.strength(from) * (0.7 + 0.6 * roll('a')) >= this.strength(on) * (0.7 + 0.6 * roll('d')) ? 'won' : 'lost';
+    if (this.wings(on)) result = this.strength(from) * (0.5 + roll('a')) >= this.strength(on) * (0.5 + roll('d')) ? 'won' : 'lost';
     else if (roll('aa') < this.defence(on)) result = 'shot';
     if (result === 'won') this.down(on);
     else if (result !== 'bombed') this.down(from);
@@ -77,7 +79,7 @@ export class AirSystem implements GameSystem {
     const result = this.sortie(me, enemy);
     this.ready = { ...this.ready, [enemy]: this.day + STRIKE_DAYS };
     this.results = { ...this.results, [enemy]: result };
-    chronicle.add({ category: 'crisis', title: STRIKE_NEWS[result], a: enemy });
+    chronicle.addOnce({ category: 'crisis', title: STRIKE_NEWS[result], a: enemy });
     this.changed();
     return result;
   }
@@ -89,7 +91,7 @@ export class AirSystem implements GameSystem {
     if (day % WING_DAYS === 0) this.downed = Object.fromEntries(Object.entries(this.downed).flatMap(([c, n]) => (n > 1 ? [[c, n - 1]] : [])));
     // Raids fall between the naval sorties.
     if (day % RAID_DAYS === RAID_DAYS / 2) for (const enemy of new Set(war.allWars().map((w) => w.enemy))) {
-      if (this.wings(enemy)) chronicle.add({ category: 'crisis', title: RAID_NEWS[this.sortie(enemy, me)], a: enemy });
+      if (this.wings(enemy)) chronicle.addOnce({ category: 'crisis', title: RAID_NEWS[this.sortie(enemy, me)], a: enemy });
     }
     this.changed();
   }

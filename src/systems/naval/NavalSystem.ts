@@ -11,7 +11,9 @@ import { war } from '../war/WarSystem';
 export const LANDLOCKED = new Set('AFG AND ARM AUT AZE BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KAZ KGZ LAO LIE LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SMR SRB SSD SVK SWZ TCD TJK TKM UGA UZB VAT XKX ZMB ZWE'.split(' '));
 export const coastal = (country: string) => !LANDLOCKED.has(country.split(':')[1] ?? country);
 /** Days before the fleet can fight the same enemy again, and between enemy sorties. */
-export const REFIT_DAYS = 30, SORTIE_DAYS = 60, REBUILD_DAYS = 180;
+export const REFIT_DAYS = 30, SORTIE_DAYS = 60, REBUILD_DAYS = 90;
+/** An AI fleet counts for this much; the player adds ships on top of ten. */
+export const AI_FLEET = 16;
 
 export type NavalResult = 'won' | 'lost' | 'blockade';
 
@@ -35,11 +37,11 @@ export class NavalSystem implements GameSystem {
     if (country === this.player()) return own;
     // Other coastal states keep a fleet in step with their economy.
     const gdp = (economy.get(country)?.gdp.nominal ?? 0) * 12;
-    return Math.max(0, Math.max(own, gdp ? Math.min(6, 1 + Math.floor(gdp / 2.5e11)) : 0) - (this.sunk[country] ?? 0));
+    return Math.max(0, Math.max(own, gdp ? Math.min(8, 2 + Math.floor(gdp / 2e11)) : 0) - (this.sunk[country] ?? 0));
   }
   /** Fleets, plus every ship and submarine bought in the war tree. */
   strength(country: string): number {
-    return this.fleets(country) * 10 + army.stock(country, ['navy', 'sub']).reduce((n, e) => n + (e.count / BATCH[e.branch]) * e.tier, 0);
+    return this.fleets(country) * (country === this.player() ? 10 : AI_FLEET) + army.stock(country, ['navy', 'sub']).reduce((n, e) => n + (e.count / BATCH[e.branch]) * e.tier, 0);
   }
   wait(enemy: string) { return Math.max(0, (this.ready[enemy] ?? 0) - this.day); }
 
@@ -51,7 +53,7 @@ export class NavalSystem implements GameSystem {
 
   private fight(me: string, enemy: string): NavalResult {
     if (!this.fleets(enemy)) { this.choke(enemy, 0.01); return 'blockade'; }
-    const roll = (who: string) => this.strength(who) * (0.7 + 0.6 * seededUnit(`${who}:sea:${this.day}`));
+    const roll = (who: string) => this.strength(who) * (0.5 + seededUnit(`${who}:sea:${this.day}`));
     const won = roll(me) >= roll(enemy);
     this.sink(won ? enemy : me);
     this.choke(won ? enemy : me, 0.01);
@@ -64,7 +66,7 @@ export class NavalSystem implements GameSystem {
     if (!me || !war.atWar(enemy) || !coastal(enemy) || !this.fleets(me) || this.wait(enemy)) return null;
     const result = this.fight(me, enemy);
     this.ready = { ...this.ready, [enemy]: this.day + REFIT_DAYS };
-    chronicle.add({ category: 'crisis', title: result === 'won' ? 'انتصار بحري على {a}' : result === 'lost' ? 'خسارة أسطول أمام {a}' : 'حصار بحري على {a}', a: enemy });
+    chronicle.addOnce({ category: 'crisis', title: result === 'won' ? 'انتصار بحري على {a}' : result === 'lost' ? 'خسارة أسطول أمام {a}' : 'حصار بحري على {a}', a: enemy });
     this.changed();
     return result;
   }
@@ -79,7 +81,7 @@ export class NavalSystem implements GameSystem {
       if (!this.fleets(enemy)) continue;
       // Enemy sorties: an unguarded coast is blockaded, a guarded one means a battle.
       const result = this.fleets(me) ? this.fight(me, enemy) : (this.choke(me, 0.008), 'blockade' as const);
-      chronicle.add({ category: 'crisis', title: result === 'won' ? 'انتصار بحري على {a}' : result === 'lost' ? 'خسارة أسطول أمام {a}' : '{a} تحاصر سواحلك', a: enemy });
+      chronicle.addOnce({ category: 'crisis', title: result === 'won' ? 'انتصار بحري على {a}' : result === 'lost' ? 'خسارة أسطول أمام {a}' : '{a} تحاصر سواحلك', a: enemy });
     }
     this.changed();
   }

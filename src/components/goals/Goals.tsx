@@ -5,6 +5,8 @@ import { coldWar } from '../../systems/coldwar/ColdWarSystem';
 import { useSystems } from '../../ui/store';
 import '../politics/parliament-hall.css';
 import '../power/power.css';
+import './decision.css';
+import { decisions } from '../../systems/events/DecisionSystem';
 
 const TITLES: Record<Ending, string> = {
   conquest: 'انتصرت بالفتوحات!', wealth: 'انتصرت بالاقتصاد!', coldWar: 'انتصرت في الحرب الباردة!', defeat: 'خسرت: سقطت دولتك.',
@@ -58,5 +60,17 @@ export function EndingAlert({ onEnding }: { onEnding(): void }) {
   return <div className="war-news" role="alertdialog" aria-label={tr('نهاية اللعبة')}>
     <b>{tr(TITLES[ending])}</b>
     <button onClick={() => goals.read()}>{tr(ending === 'defeat' ? 'حسنًا' : 'واصل اللعب')}</button>
+  </div>;
+}
+
+/** A question waiting for the player's choice. */
+export function DecisionAlert() {
+  useSystems('decisions');
+  const { tr } = useLang();
+  const dilemma = decisions.pending();
+  if (!dilemma) return null;
+  return <div className="war-news decision" role="dialog" aria-label={tr('قرار')}>
+    <b>{tr(dilemma.title)}</b>
+    {dilemma.choices.map((c, i) => <button key={c.label} onClick={() => decisions.choose(i as 0 | 1)}>{tr(c.label)}<small>{tr(c.effect)}</small></button>)}
   </div>;
 }

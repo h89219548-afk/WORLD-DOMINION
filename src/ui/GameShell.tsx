@@ -39,7 +39,7 @@ import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
 import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
-import { EndingAlert, GoalsPanel } from '../components/goals/Goals';
+import { DecisionAlert, EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { PartyPicker, RivalryPanel } from '../components/rivalry/Rivalry';
 import { MediaPanel } from '../components/media/MediaPanel';
 import { SoundSettings, useGameSound } from '../components/menu/SoundSettings';
@@ -181,7 +181,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: me ? iso(me) : null, forces, art,
         units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), region: u.region, to: u.to && iso(u.to), progress: u.progress, days: u.days,
           p: u.region === undefined ? undefined : u.from, q: u.to && u.toRegion !== undefined ? u.dest : undefined,
-          name: u.owner === me ? armyName(u.num ?? u.id, tr) : undefined,
+          name: u.owner === me ? `${armyName(u.num ?? u.id, tr)}${army.rank(u.id) ? ` ${'★'.repeat(army.rank(u.id))}` : ''}` : undefined,
           tank: tanks.has(u.owner), icons: icons(u.owner),
           // Armies on a front: enemies on their way to you or on your land, and yours on enemy land.
           fight: u.owner === me ? u.at !== me && war.atWar(territory.ownerOf(u.at)) : war.atWar(u.owner) && !!me && (u.at === me || u.to === me) })) }, window.location.origin);
@@ -384,6 +384,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         {playerId && <PlotAlert countryId={playerId} />}
         {playerId && !menu && !pending && <PartyPicker countryId={playerId} onOpen={() => engine.pause()} />}
         {playerId && !menu && <EndingAlert onEnding={() => engine.pause()} />}
+        {playerId && !menu && !armyCard && <DecisionAlert />}
         {playerId && <BattleScreen playerId={playerId} date={clock.date} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />}
         {playerId && armyCard && <ArmyCard countryId={playerId} target={armyCard} nameOf={nameOf} onPick={setArmyCard} onMove={moveArmy} onClose={() => setArmyCard(null)} />}
         {loaded === 'error' && <p className="shell__alert" role="alert">{tr('تعذّر تحميل بيانات الدول')} <button onClick={() => { setLoaded('loading'); void load(); }}>{tr('إعادة المحاولة')}</button></p>}

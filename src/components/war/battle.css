@@ -12,3 +12,5 @@
 @keyframes blast { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.4); } }
 @keyframes die { to { opacity: .2; fill: #666; } }
 .battle-calls p { margin: 0; padding: 6px 10px; border-radius: 8px; background: #8a3b32; font-weight: 700; }
+
+body:has(.war-news:not(.decision)) .battle-calls { top: 180px; }

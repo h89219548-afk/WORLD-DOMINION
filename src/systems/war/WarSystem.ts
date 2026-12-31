@@ -71,6 +71,8 @@ export class WarSystem implements GameSystem {
   private begin(me: string, enemy: string, cause: string) {
     diplomacy.adjust(me, enemy, -40, `War: ${cause}`);
     this.disputes = this.disputes.filter((d) => d.rival !== enemy);
+    // Protests and ultimatums are moot once the shooting starts.
+    this.inbox = this.inbox.filter((n) => n.enemy !== enemy);
     this.wars = [...this.wars, { enemy, cause, date: this.date, day: this.day, taken: 0, lost: 0 }];
   }
   /** An insult you choose to make: it can become a cause. */

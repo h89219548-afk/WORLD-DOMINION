@@ -137,12 +137,16 @@ export class MilitarySystem implements GameSystem {
     const lost = new Set([...defenders, ...attackers.slice(0, defence)]);
     this.casualties([...lost], owner);
     this.units = this.units.filter((u) => !lost.has(u));
+    this.victors(attackers.filter((u) => !lost.has(u)));
     this.changed();
     return true;
   }
 
   /** Set by the composition root: told which armies are about to fall in battle. */
   casualties: (lost: Unit[], attacker: string) => void = () => {};
+
+  /** Set by the composition root: told which armies came through a won battle. */
+  victors: (units: Unit[]) => void = () => {};
 
   /** Set by the composition root: whether these two may fight at all. */
   hostile: (owner: string, holder: string) => boolean = () => true;

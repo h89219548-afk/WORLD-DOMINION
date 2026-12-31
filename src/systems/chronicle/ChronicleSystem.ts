@@ -78,6 +78,10 @@ export class ChronicleSystem implements GameSystem {
     this.entries = list;
     this.changed();
   }
+  /** For news that keeps happening: the same headline about the same country is told once in a while. */
+  addOnce(entry: NewEntry, days = 180) {
+    if (!this.entries.some((e) => e.title === entry.title && e.a === entry.a && this.day - e.day < days)) this.add(entry);
+  }
   markRead(id?: number) {
     this.entries = this.entries.map((e) => (id === undefined || e.id === id ? { ...e, read: true } : e));
     this.changed();

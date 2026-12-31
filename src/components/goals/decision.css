@@ -1,3 +1,4 @@
-.war-news.decision { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); border-color: #bcb66b; z-index: 24; }
+.war-news.decision { top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); border-color: #d9b45a; z-index: 24; }
 .war-news.decision button { display: grid; gap: 2px; padding: 6px; }
 .war-news.decision small { opacity: .75; }
+body:has(.war-news:not(.decision)) .war-news.decision { display: none; }

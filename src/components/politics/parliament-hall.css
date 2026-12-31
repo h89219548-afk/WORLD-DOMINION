@@ -1,37 +1,37 @@
-.hall { display: grid; gap: 8px; padding: 8px; border-radius: 12px; background: #3a2e1e; color: #f0e5cc; }
+.hall { display: grid; gap: 8px; padding: 8px; border-radius: 12px; background: #17253f; color: #eef2fa; }
 .hall-chamber, .hall-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .hall-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 .hall svg { width: 100%; max-height: 52vh; }
 .hall circle { cursor: pointer; }
 .hall-parties { display: flex; flex-wrap: wrap; gap: 6px; }
-.hall button { min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px; background: #6b573a; color: #f0e5cc; font: inherit; }
+.hall button { min-height: 40px; padding: 6px 10px; border: 0; border-radius: 8px; background: #37496e; color: #eef2fa; font: inherit; }
 .hall button:disabled { opacity: .5; }
-.hall button.primary { background: #bcb66b; color: #2a2012; font-weight: 700; }
-.hall button.danger { background: #6E4640; }
+.hall button.primary { background: #d9b45a; color: #101a2c; font-weight: 700; }
+.hall button.danger { background: #6a3540; }
 .hall-parties i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 6px; }
-.hall-parties small { margin-inline-start: 6px; color: #bcb66b; }
-.hall-card { display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: #4d3d27; }
+.hall-parties small { margin-inline-start: 6px; color: #d9b45a; }
+.hall-card { display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: #223354; }
 .hall-bills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.hall-result { margin: 0; padding: 8px; border-radius: 8px; background: #4d3d27; font-weight: 700; }
+.hall-result { margin: 0; padding: 8px; border-radius: 8px; background: #223354; font-weight: 700; }
 @container (min-width: 520px) { .hall { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 .hall-wrap { container-type: inline-size; }
 .hall-wings { display: flex; justify-content: space-between; gap: 6px; }
-.hall-parties em { flex-basis: 100%; font-style: normal; color: #bcb66b; font-weight: 700; }
-.cabinet-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; padding: 8px; border-radius: 48px; background: #1f2b28; border: 6px solid #6b573a; }
-.hall .cabinet-table button { display: grid; justify-items: center; gap: 2px; font-size: .8rem; background: #4d3d27; }
-.hall .cabinet-table button[aria-pressed=true] { outline: 2px solid #bcb66b; }
-.cabinet-table i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #bcb66b; color: #2a2012; font-style: normal; font-weight: 700; }
+.hall-parties em { flex-basis: 100%; font-style: normal; color: #d9b45a; font-weight: 700; }
+.cabinet-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; padding: 8px; border-radius: 48px; background: #1f2b28; border: 6px solid #37496e; }
+.hall .cabinet-table button { display: grid; justify-items: center; gap: 2px; font-size: .8rem; background: #223354; }
+.hall .cabinet-table button[aria-pressed=true] { outline: 2px solid #d9b45a; }
+.cabinet-table i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #d9b45a; color: #101a2c; font-style: normal; font-weight: 700; }
 .cabinet-table meter { width: 80%; height: 8px; }
 .cabinet-budget { display: flex; align-items: center; gap: 6px; }
 .cabinet-budget span { flex: 1; }
 .hall.dossier { grid-template-columns: minmax(0, 1fr); }
 .dossier-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .hall .dossier-tabs button { padding-inline: 2px; white-space: nowrap; font-size: .85rem; }
-.hall .dossier-tabs button[aria-selected=true] { background: #bcb66b; color: #2a2012; font-weight: 700; }
+.hall .dossier-tabs button[aria-selected=true] { background: #d9b45a; color: #101a2c; font-weight: 700; }
 .dossier-body, .dossier-actions { display: grid; gap: 8px; }
 .dossier-actions { grid-template-columns: 1fr 1fr; }
 .dossier-actions button { width: 100%; }
 .dossier-rows { display: grid; gap: 4px; margin: 0; }
-.dossier-rows div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #4d3d27; }
-.dossier-rows dt { color: #bcb66b; }
+.dossier-rows div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #223354; }
+.dossier-rows dt { color: #d9b45a; }
 .dossier-rows dd { margin: 0; text-align: end; }

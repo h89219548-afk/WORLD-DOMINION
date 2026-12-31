@@ -1,13 +1,13 @@
-.army-card { position: fixed; z-index: 45; inset-inline: 8px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); max-width: 420px; max-height: 62vh; overflow-y: auto; display: grid; gap: 8px; padding: 10px; background: #382c1c; color: #f0e5cc; border: 2px solid #bcb66b; border-radius: 12px; }
+.army-card { position: fixed; z-index: 45; inset-inline: 8px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); max-width: 420px; max-height: 62vh; overflow-y: auto; display: grid; gap: 8px; padding: 10px; background: #17253f; color: #eef2fa; border: 2px solid #d9b45a; border-radius: 12px; }
 .army-card header { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
 .army-card button { min-height: 32px; padding: 2px 10px; }
-.army-card .army-move { background: #bcb66b; color: #2a2012; font-weight: 700; }
+.army-card .army-move { background: #d9b45a; color: #101a2c; font-weight: 700; }
 .army-tabs { display: flex; gap: 4px; overflow-x: auto; }
 .army-tabs button { flex: 0 0 auto; }
-.army-tabs button[aria-pressed=true] { background: #e3b65c; color: #2a2012; }
-.army-group { display: grid; gap: 4px; border-top: 1px solid #6b573a; padding-top: 6px; }
+.army-tabs button[aria-pressed=true] { background: #e3b65c; color: #101a2c; }
+.army-group { display: grid; gap: 4px; border-top: 1px solid #37496e; padding-top: 6px; }
 .army-group span { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
-.army-group figure { margin: 0; padding: 4px; background: #d2bf92; color: #2a2012; border-radius: 8px; }
+.army-group figure { margin: 0; padding: 4px; background: #d9dfec; color: #101a2c; border-radius: 8px; }
 .army-group figure .weapon-art { display: block; width: 100%; height: 150px; }
 .army-group figcaption { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; padding-inline: 4px; }
 .army-assign { display: flex; gap: 4px; }

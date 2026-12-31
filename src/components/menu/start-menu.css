@@ -1,7 +1,7 @@
-.startMenu { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 8px; overflow: auto; background: linear-gradient(160deg, #4b6660, #2a2116 70%); }
+.startMenu { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 8px; overflow: auto; background: linear-gradient(160deg, #24466b, #0f1a2e 70%); }
 .startMenu .hall { width: min(360px, 100%); grid-template-columns: minmax(0, 1fr); gap: 6px; text-align: center; }
-.startMenu h1 { margin: 0; color: #bcb66b; font-size: 1.5rem; letter-spacing: 1px; }
+.startMenu h1 { margin: 0; color: #d9b45a; font-size: 1.5rem; letter-spacing: 1px; }
 .startMenu-levels { display: flex; gap: 6px; }
 .startMenu-levels button { flex: 1; }
-.hall .startMenu-levels button[aria-pressed=true] { outline: 2px solid #bcb66b; background: #4d3d27; font-weight: 700; }
+.hall .startMenu-levels button[aria-pressed=true] { outline: 2px solid #d9b45a; background: #223354; font-weight: 700; }
 .startMenu .hall-card { margin: 0; }

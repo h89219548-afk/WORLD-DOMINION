@@ -8,11 +8,11 @@ import type { PoliticalState } from '../../systems/politics/model';
 import { wingOf, type Wing } from '../../systems/politics/realParliaments';
 import './parliament-hall.css';
 
-const COLORS = ['#bcb66b', '#D9B46A', '#C9806B', '#8DAFC4', '#B39BC8', '#D6D3B1', '#7FB5A8', '#C79A7B', '#A7C4DF', '#C9A0AE'];
+const COLORS = ['#d9b45a', '#D9B46A', '#C9806B', '#8DAFC4', '#B39BC8', '#D6D3B1', '#7FB5A8', '#C79A7B', '#A7C4DF', '#C9A0AE'];
 const WINGS: Array<[Wing, string]> = [['left', 'اليسار'], ['centre', 'الوسط'], ['right', 'اليمين']];
 const BILLS = ['ضريبة الدخل', 'التعليم', 'الصحة', 'العمل', 'الرفاه الاجتماعي', 'البنية التحتية'];
 const STEP: Record<string, string> = { registration: 'التسجيل', committee: 'اللجنة والتعديلات', debate: 'المناقشة', lower_vote: 'تصويت الغرفة الأولى', upper_vote: 'تصويت الغرفة الثانية', executive: 'موافقة السلطة التنفيذية', publication: 'النشر', vetoed: 'فيتو' };
-const CAST: Record<string, [string, string]> = { y: ['نعم', '#7FD08A'], n: ['لا', '#E0705F'], a: ['امتناع', '#f0e5cc'], x: ['غائب', '#5B6663'] };
+const CAST: Record<string, [string, string]> = { y: ['نعم', '#7FD08A'], n: ['لا', '#E0705F'], a: ['امتناع', '#eef2fa'], x: ['غائب', '#5B6663'] };
 
 /** Seat positions of a half circle, ordered from left to right so each party forms a wedge. */
 export function seatLayout(count: number) {
@@ -79,7 +79,7 @@ export function ParliamentHall({ countryId, s }: { countryId: string; s: Politic
           const vote = result?.rollCall && shown !== null && i < shown ? CAST[result.rollCall[i] ?? 'x'] : undefined;
           return <circle key={i} cx={seat.x} cy={seat.y} r={picked === i && !result ? radius * 1.5 : radius} fill={vote ? vote[1] : color(owners[i]!)} opacity={result && !vote ? 0.3 : 1} stroke={picked === i && !result ? '#fff' : 'none'} onClick={() => { if (!counting) { reset(); setPicked(i); } }} />;
         })}
-        <rect x="140" y="156" width="60" height="16" rx="4" fill="#bcb66b" />
+        <rect x="140" y="156" width="60" height="16" rx="4" fill="#d9b45a" />
       </svg>
       <div className="hall-wings" dir="ltr">{WINGS.map(([wing, label]) => <span key={wing}><b>{tr(label)}</b> {s.parties.filter((p) => wingOf(p.ideology.economic) === wing).reduce((n, p) => n + p.seats, 0)}</span>)}</div>
       {result && !counting && <p className="hall-result" aria-live="polite">{result.passed ? tr('أُقر') : result.quorum ? tr('رُفض') : tr('لا نصاب')} · {tr('نعم')} {result.yes} · {tr('لا')} {result.no} · {tr('امتناع')} {result.abstain} · {tr('غائب')} {result.absent}</p>}

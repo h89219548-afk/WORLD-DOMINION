@@ -41,6 +41,8 @@ export interface CountryState {
   employed: number; labor: number; revenue: number; expenditure: number; debt: number; resourceRevenue: number;
   energy: { generated: number; demand: number; shortage: number }; food: { stock: number; shortage: number };
   inventory: number; deposits: Deposit[];
+  /** Money for development and manufacturing: spent before the treasury. */
+  fund?: number;
   /** Surplus kept once debt is repaid. Absent in saves made before 1.1.0. */
   treasury?: number;
   resourceProduction?: Record<string, number>; resourceGrossValue?: number; resourceProducerSurplus?: number; resourceRevenueByType?: Record<string, number>;
@@ -329,8 +331,17 @@ export class EconomySystem implements GameSystem {
   charge(countryId: string, share: number) {
     const s = this.countries[countryId];
     if (!s || !(share >= 0) || !Number.isFinite(share)) return false;
-    const cost = s.gdp.nominal * share;
-    settle(s, -cost);
+    const cost = s.gdp.nominal * share, paid = Math.min(s.fund ?? 0, cost);
+    if (paid) s.fund = s.fund! - paid;
+    settle(s, paid - cost);
+    this.changed();
+    return true;
+  }
+  /** Adds development money. */
+  earn(countryId: string, amount: number) {
+    const s = this.countries[countryId];
+    if (!s || !(amount > 0) || !Number.isFinite(amount)) return false;
+    s.fund = (s.fund ?? 0) + amount;
     this.changed();
     return true;
   }

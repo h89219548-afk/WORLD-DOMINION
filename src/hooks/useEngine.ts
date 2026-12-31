@@ -8,6 +8,7 @@ import { coldWar } from '../systems/coldwar/ColdWarSystem';
 import { goals } from '../systems/goals/GoalsSystem';
 import { rivalry } from '../systems/rivalry/RivalrySystem';
 import { media } from '../systems/media/MediaSystem';
+import { industry } from '../systems/industry/IndustrySystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
@@ -81,6 +82,8 @@ export function useEngine(repository: GeoRepository) {
     engine.register(rivalry);
     media.player = occupation.player;
     engine.register(media);
+    industry.player = occupation.player;
+    engine.register(industry);
     engine.register(development);
     engine.register(intelligence);
     military.upkeep = (owner, share) => { economy.charge(owner, share); };

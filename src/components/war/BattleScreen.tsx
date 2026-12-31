@@ -78,8 +78,8 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
       <div className="hall">
         <b>{tr('ساحة المعركة')}: {nameOf(place)}</b>
         <svg viewBox="0 0 320 165" dir="ltr" className={won ? 'battle-fight' : undefined} aria-hidden="true">
-          <path d="M0 150 Q80 135 160 150 T320 148 V165 H0Z" fill="#43564f" />
-          <g fill="#9dbf9e">{side(mine, 50, false, won?.lost ?? 0)}</g>
+          <path d="M0 150 Q80 135 160 150 T320 148 V165 H0Z" fill="#6b573a" />
+          <g fill="#bcb66b">{side(mine, 50, false, won?.lost ?? 0)}</g>
           <g fill="#c0604a">{side(theirs, 270, true, won ? theirs : 0)}</g>
           {won && [0, 1, 2, 3].map((i) => <circle key={i} className="battle-shot" cx="90" cy={34 + i * 30} r="4" fill="#ffcc55" style={{ animationDelay: `${i * 0.18}s` }} />)}
           {won && [0, 1, 2].map((i) => <circle key={i} className="battle-blast" cx={255 - i * 12} cy={45 + i * 40} r="16" fill="#ff8a3d" style={{ animationDelay: `${0.5 + i * 0.2}s` }} />)}

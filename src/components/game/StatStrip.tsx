@@ -13,12 +13,12 @@ export function StatStrip({ countryId, speeds, speed, onSpeed }: { countryId: st
   const e = economy.get(countryId), p = politics.get(countryId);
   const pct = (v?: number) => (v === undefined ? '—' : `${Math.round(v)}%`);
   const items: [string, string][] = [
-    ['الناتج', e ? n(e.gdp.nominal) : '—'], ['السكان', e ? n(population(e)) : '—'], ['الدين', e ? n(e.debt) : '—'],
+    ['الناتج', e ? n(e.gdp.nominal) : '—'], ['المال', e ? n(e.fund ?? 0) : '—'], ['السكان', e ? n(population(e)) : '—'], ['الدين', e ? n(e.debt) : '—'],
     ['الاستقرار', pct(p?.stability.political)], ['رضا الشعب', pct(p?.government.approval)],
   ];
   return (
     <div className="strip">
-      {items.map(([k, v]) => <span key={k}><small>{tr(k)}</small> <b dir="ltr">{v}</b></span>)}
+      {items.map(([k, v]) => <span key={k}><small>{k === 'المال' && '💰 '}{tr(k)}</small> <b dir="ltr">{v}</b></span>)}
       <select aria-label={tr('سرعة اللعبة')} value={speed} onChange={(x) => onSpeed(Number(x.target.value))}>
         {speeds.map((s) => <option key={s} value={s}>×{s}</option>)}
       </select>

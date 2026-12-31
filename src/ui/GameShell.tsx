@@ -41,6 +41,7 @@ import { EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { PartyPicker, RivalryPanel } from '../components/rivalry/Rivalry';
 import { MediaPanel } from '../components/media/MediaPanel';
 import { SoundSettings, useGameSound } from '../components/menu/SoundSettings';
+import { IndustryPanel } from '../components/industry/IndustryPanel';
 import { ArmyCard, type ArmyTarget } from '../components/army/ArmyCard';
 import { artUrl } from '../components/army/icons';
 import { army, armyName, LAND } from '../systems/army/ArmySystem';
@@ -307,7 +308,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
     switch (section) {
       case 'overview': return <CountryHome key={playerId} repository={geography} countryId={playerId} playerName={player.name} onRename={(n) => active.setName(n)} onMap={(id) => id && focus(id)} />;
       case 'government': return <Government countryId={playerId} regions={divisions.map((d) => ({ id: d.id, name: displayName(d) }))} />;
-      case 'economy': return <Economy {...econ} />;
+      case 'economy': return <><IndustryPanel countryId={playerId} /><Economy {...econ} /></>;
       case 'population': return <Population {...econ} />;
       case 'resources': return <Resources {...econ} />;
       case 'military': return <Military countryId={playerId} countries={countries} date={clock.date} />;
@@ -331,7 +332,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
   const nav = <nav className="shell__nav" aria-label={tr('القائمة')}>
     {!mobile && <button className="shell__navToggle" onClick={() => dispatch({ type: 'toggleNav' })} aria-expanded={layout.nav} aria-label={tr(layout.nav ? 'طي القائمة' : 'توسيع القائمة')}><Icon name="menu" /><span>{tr('القائمة')}</span></button>}
     {!mobile && <button className="shell__all" onClick={() => setAll(true)} title={tr('كل الأقسام')} aria-label={tr('كل الأقسام')}>
-      <svg className="section-art" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M6 6h8v8H6zM18 6h8v8h-8zM6 18h8v8H6zM18 18h8v8h-8z" fill="#1b2622" /></svg><span>{tr('كل الأقسام')}</span></button>}
+      <svg className="section-art" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M6 6h8v8H6zM18 6h8v8h-8zM6 18h8v8H6zM18 18h8v8h-8z" fill="#2a2012" /></svg><span>{tr('كل الأقسام')}</span></button>}
     {SECTIONS.map(([id, label], i) => <Fragment key={id}>
       {i > 0 && GROUPS.some((g) => g.ids[0] === id) && <hr />}
       <button data-section={id} aria-current={section === id || undefined} title={tr(label)} aria-label={tr(label)}

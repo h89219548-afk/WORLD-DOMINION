@@ -1942,4 +1942,13 @@ export const EN: Record<string, string> = {
   'دولتك': 'Your country',
   'القوة والسياسة': 'Power and politics',
   'المتابعة': 'Progress',
+  'المال': 'Money',
+  'المصانع': 'Factories',
+  'المزارع': 'Farms',
+  'النفط والمناجم': 'Oil and mines',
+  'الموانئ والتجارة': 'Ports and trade',
+  'مال الدولة': 'State money',
+  'الدخل الشهري': 'Monthly income',
+  'يُصرف منه على البناء والتصنيع قبل الاستدانة.': 'Building and manufacturing are paid from it before borrowing.',
+  'طوّر': 'Upgrade',
 };

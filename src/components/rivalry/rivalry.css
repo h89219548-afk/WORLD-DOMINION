@@ -1,4 +1,4 @@
-.party-pick { position: fixed; z-index: 50; inset: 8px; margin: auto; width: min(460px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 16px); overflow-y: auto; display: grid; gap: 8px; padding: 12px; background: #24332f; color: #e8eee6; border: 2px solid #9dbf9e; border-radius: 12px; }
+.party-pick { position: fixed; z-index: 50; inset: 8px; margin: auto; width: min(460px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 16px); overflow-y: auto; display: grid; gap: 8px; padding: 12px; background: #382c1c; color: #f0e5cc; border: 2px solid #bcb66b; border-radius: 12px; }
 .party-pick button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; }
 .rival-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .rival-row > span:first-child { display: grid; gap: 2px; }

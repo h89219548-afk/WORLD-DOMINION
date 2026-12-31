@@ -1,5 +1,5 @@
 /** Warships seen from the side (bow to the right): hull length, superstructure, masts, weapons and decks per class. */
-const EDGE = '#11150f', DARK = '#1d221c', GLASS = '#7fb3c9', RED = '#8f4334', SEA = '#2d648f', PALE = '#d4d8cd';
+const EDGE = '#11150f', DARK = '#1d221c', GLASS = '#7fb3c9', RED = '#8f4334', SEA = '#4b6660', PALE = '#d4d8cd';
 
 type Gear = ['gun' | 'vls' | 'mast' | 'pyramid' | 'lattice' | 'funnel' | 'radar' | 'dome' | 'ciws' | 'sam' | 'tubes' | 'heli' | 'plate' | 'jet' | 'crane' | 'boat', number, number?];
 /** Positions are fractions of the hull from the stern; blocks are [from, to, bottom level, height, bow slope]. */

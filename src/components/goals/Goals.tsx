@@ -18,7 +18,7 @@ const GUIDE = [
 ];
 
 export function GoalsPanel({ countryId }: { countryId: string }) {
-  useSystems('goals', 'economy', 'territory', 'coldWar');
+  useSystems('goals', 'economy', 'territory', 'coldWar', 'military', 'arsenal');
   const { tr } = useLang();
   const p = goals.progress(countryId), ending = goals.ending();
   return (
@@ -32,6 +32,13 @@ export function GoalsPanel({ countryId }: { countryId: string }) {
         <progress max={WEALTH} value={p.wealth} />
         <small>{tr('الحرب الباردة: اكسب نصف دول العالم')} ({tr(coldWar.rival() ? 'جارية' : 'لم تبدأ')})</small>
         <small>{tr('الخسارة: أن تسقط دولتك كلها في يد غيرك.')}</small>
+      </div>
+      <div className="hall-card">
+        <b>{tr('المهمات')}</b>
+        {goals.missions(countryId).map((m) => <div key={m.id}>
+          <small>{m.done ? '✓ ' : ''}{tr(m.title)} <bdi>{m.value}/{m.goal}</bdi></small>
+          <progress max={m.goal} value={m.value} />
+        </div>)}
       </div>
       <div className="hall-card">
         <b>{tr('دليل اللاعب')}</b>

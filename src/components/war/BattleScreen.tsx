@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { useLang } from '../../i18n';
+import { number, useLang } from '../../i18n';
+import { army, type Losses } from '../../systems/army/ArmySystem';
+import { BRANCHES } from '../../systems/arsenal/weapons';
 import { military } from '../../systems/military/MilitarySystem';
 import { war } from '../../systems/war/WarSystem';
 import { provincesOf } from '../../systems/war/geo';
@@ -22,7 +24,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   useSystems('military', 'territory', 'war');
   const { tr } = useLang();
   const [open, setOpen] = useState<string>();
-  const [won, setWon] = useState<{ place: string; holder: string; mine: number; theirs: number; lost: number; taken: string }>();
+  const [won, setWon] = useState<{ place: string; holder: string; mine: number; theirs: number; lost: number; taken: string; report: Record<string, Losses> }>();
   const ours = territory.ownerOf(playerId);
   const occupied = ours !== playerId;
   const [exile, setExile] = useState(false);
@@ -44,14 +46,21 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const close = () => { setOpen(undefined); setWon(undefined); };
 
   const attack = () => {
-    if (!place || !military.attack(playerId, place, holder)) return;
+    if (!place) return;
+    army.report = {};
+    if (!military.attack(playerId, place, holder)) return;
+    const report = army.report;
     const taken = war.occupy(playerId, place) ?? '';
-    setWon({ place, holder, mine, theirs, lost: Math.min(mine, theirs), taken });
+    setWon({ place, holder, mine, theirs, lost: Math.min(mine, theirs), taken, report });
   };
   const retreat = () => {
     if (home) military.all().filter((u) => u.owner === playerId && !u.to && u.at === place).forEach((u) => military.move(u.id, playerId, home));
     close();
   };
+  const losses = (title: string, l?: Losses) => <p className="hall-result"><b>{title}</b>: {l ? <>
+    {tr('الجيوش')} <bdi>{l.armies}</bdi> · {tr('الجنود')} <bdi>{number(l.soldiers)}</bdi>
+    {BRANCHES.filter(([b]) => l.equipment[b]).map(([b, name]) => <span key={b}> · {tr(name)} <bdi>{number(l.equipment[b]!)}</bdi></span>)}
+  </> : tr('لا جيوش')}</p>;
   /** At most five tanks a side are drawn; the exact numbers are written underneath. */
   const side = (n: number, x: number, flip: boolean, dead: number) => Array.from({ length: Math.min(5, n) }, (_, i) => <Tank key={i} x={x + (i % 2) * (flip ? -20 : 20)} y={30 + i * 26} flip={flip} dead={i < dead} />);
 
@@ -86,7 +95,9 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
         </svg>
         <div className="battle-score"><span>{tr('قواتك')}: <bdi>{mine}</bdi>{support > 0 && <> +<bdi>{support}</bdi></>}</span><span>{nameOf(holder)}: <bdi>{theirs}</bdi></span></div>
         {won ? <>
-          <p className="hall-result" role="status">{tr('انتصرت واحتللت محافظة')} {won.taken} · {tr('خسائرك')}: <bdi>{won.lost}</bdi></p>
+          <p className="hall-result" role="status">{tr('انتصرت واحتللت محافظة')} {won.taken}</p>
+          {losses(tr('خسائرك'), won.report[playerId])}
+          {losses(tr('خسائر العدو'), won.report[won.holder])}
           <button className="primary" onClick={close}>{tr('إغلاق')}</button>
         </> : <>
           {!enough && <p className="hall-result">{tr('قواتك لا تكفي. لازم تكون أكثر من الدفاع.')}</p>}

@@ -25,6 +25,9 @@ export const PER_POINT = 20000;
 export const MAX_BONUS = 3;
 /** Share of the population that can serve. */
 export const MAX_SERVING = 0.03;
+/** Pieces gathered into one army that are worth one point in battle. */
+export const GEAR_PER_POINT = 500;
+export const SPY_COST = 0.0003, SPY_DAYS = 90;
 
 const ORDINALS = ['الجيش الأول', 'الجيش الثاني', 'الجيش الثالث', 'الجيش الرابع', 'الجيش الخامس', 'الجيش السادس', 'الجيش السابع', 'الجيش الثامن', 'الجيش التاسع', 'الجيش العاشر'];
 export const armyName = (num: number, tr: (s: string) => string) => (ORDINALS[num - 1] ? tr(ORDINALS[num - 1]!) : `${tr('الجيش')} ${num}`);
@@ -32,16 +35,23 @@ export const armyName = (num: number, tr: (s: string) => string) => (ORDINALS[nu
 export interface Equipment { branch: Branch; model: string; count: number; features: string; colour: string; tier: number }
 type Troops = Partial<Record<TroopId, number>>;
 
+export interface Losses { armies: number; soldiers: number; equipment: Partial<Record<Branch, number>> }
+
 /** What each land army is made of. The armies themselves are the military system's units. */
 export class ArmySystem implements GameSystem {
   readonly id = 'army';
   private troops: Record<number, Troops> = {};
+  /** Pieces set aside for one army; the rest of the national stock is shared evenly. */
+  private gear: Record<number, Record<string, number>> = {};
+  /** Day until which a country's armies are known. */
+  private spied: Record<string, number> = {};
+  private day = 0;
   private version = 0;
   private listeners = new Set<() => void>();
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.troops = {}; this.changed(); }
+  resetState() { this.troops = {}; this.gear = {}; this.spied = {}; this.day = 0; this.report = {}; this.changed(); }
 
   troopsOf(unit: number): Record<TroopId, number> {
     const t = this.troops[unit] ?? {};
@@ -54,7 +64,8 @@ export class ArmySystem implements GameSystem {
     return units.reduce((sum, u) => {
       const t = this.troops[u.id] ?? {};
       const weighted = TROOPS.reduce((n, k) => n + (t[k.id] ?? 0) * k.weight, 0);
-      return sum + Math.min(MAX_BONUS, Math.floor(weighted / PER_POINT));
+      const pieces = Object.values(this.gear[u.id] ?? {}).reduce((a, b) => a + b, 0);
+      return sum + Math.min(MAX_BONUS, Math.floor(weighted / PER_POINT) + Math.floor(pieces / GEAR_PER_POINT));
     }, 0);
   }
 
@@ -77,28 +88,84 @@ export class ArmySystem implements GameSystem {
     }
     return [...found.values()];
   }
-  /** National land equipment is shared evenly between the armies; the first ones take the remainder. */
+  private reserved(owner: string, model: string) {
+    return military.all().filter((u) => u.owner === owner).reduce((n, u) => n + (this.gear[u.id]?.[model] ?? 0), 0);
+  }
+  assigned(unit: number, model: string) { return this.gear[unit]?.[model] ?? 0; }
+  /** Moves one batch of a model into (1) or out of (-1) an army. */
+  assign(owner: string, unit: number, model: string, step: 1 | -1): boolean {
+    const item = this.stock(owner, LAND).find((e) => e.model === model);
+    if (!item || !military.all().some((u) => u.id === unit && u.owner === owner)) return false;
+    const size = BATCH[item.branch], mine = this.assigned(unit, model);
+    if (step > 0 ? this.reserved(owner, model) + size > item.count : mine < size) return false;
+    this.gear = { ...this.gear, [unit]: { ...this.gear[unit], [model]: mine + step * size } };
+    this.changed();
+    return true;
+  }
+  /** What one army holds: its reserved pieces plus an even share of the rest. */
   equipmentOf(owner: string, unit: number): Equipment[] {
     const ids = military.all().filter((u) => u.owner === owner).map((u) => u.id).sort((a, b) => a - b);
     const at = ids.indexOf(unit);
     if (at < 0) return [];
-    return this.stock(owner, LAND).map((e) => ({ ...e, count: Math.floor(e.count / ids.length) + (at < e.count % ids.length ? 1 : 0) })).filter((e) => e.count);
+    return this.stock(owner, LAND).map((e) => {
+      const free = Math.max(0, e.count - this.reserved(owner, e.model));
+      return { ...e, count: this.assigned(unit, e.model) + Math.floor(free / ids.length) + (at < free % ids.length ? 1 : 0) };
+    });
   }
 
-  /** Forgets armies that no longer exist. */
-  update() {
-    const alive = new Set(military.all().map((u) => u.id));
-    const gone = Object.keys(this.troops).filter((id) => !alive.has(Number(id)));
-    if (!gone.length) return;
-    this.troops = Object.fromEntries(Object.entries(this.troops).filter(([id]) => alive.has(Number(id))));
+  known(owner: string) { return (this.spied[owner] ?? 0) > this.day; }
+  /** Buys a report on another country's armies, good for a few months. */
+  spy(me: string, target: string): boolean {
+    if (me === target || this.known(target) || !economy.charge(me, SPY_COST)) return false;
+    this.spied = { ...this.spied, [target]: this.day + SPY_DAYS };
+    this.changed();
+    return true;
+  }
+
+  /** What the last battle cost each side. */
+  report: Record<string, Losses> = {};
+
+  /** Call while the fallen armies still exist: their soldiers and whole batches of equipment are gone. */
+  casualties(lost: readonly Unit[]) {
+    const report: Record<string, Losses> = {}, models = new Map<string, { owner: string; model: string; branch: Branch; pieces: number }>();
+    for (const u of lost) {
+      const side = (report[u.owner] ??= { armies: 0, soldiers: 0, equipment: {} });
+      side.armies++;
+      side.soldiers += this.soldiers(u.id);
+      for (const e of this.equipmentOf(u.owner, u.id)) {
+        const key = `${u.owner}|${e.model}`, entry = models.get(key) ?? { owner: u.owner, model: e.model, branch: e.branch, pieces: 0 };
+        entry.pieces += e.count;
+        models.set(key, entry);
+      }
+    }
+    for (const m of models.values()) {
+      const batches = Math.floor(m.pieces / BATCH[m.branch]);
+      if (!batches) continue;
+      arsenal.lose(m.owner, m.model, batches);
+      const side = report[m.owner]!;
+      side.equipment[m.branch] = (side.equipment[m.branch] ?? 0) + batches * BATCH[m.branch];
+    }
+    for (const u of lost) { delete this.troops[u.id]; delete this.gear[u.id]; }
+    this.report = report;
     this.changed();
   }
 
-  saveState() { return { version: 1, troops: this.troops }; }
+  /** Forgets armies that no longer exist. */
+  update(clock?: { day: number }) {
+    this.day = clock?.day ?? this.day;
+    const alive = new Set(military.all().map((u) => u.id));
+    const gone = [...Object.keys(this.troops), ...Object.keys(this.gear)].filter((id) => !alive.has(Number(id)));
+    if (!gone.length) return;
+    const keep = <T>(r: Record<number, T>) => Object.fromEntries(Object.entries(r).filter(([id]) => alive.has(Number(id)))) as Record<number, T>;
+    this.troops = keep(this.troops); this.gear = keep(this.gear);
+    this.changed();
+  }
+
+  saveState() { return { version: 1, troops: this.troops, gear: this.gear, spied: this.spied, day: this.day }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; troops?: Record<number, Troops> } | null;
+    const s = state as { version?: unknown; troops?: Record<number, Troops>; gear?: Record<number, Record<string, number>>; spied?: Record<string, number>; day?: number } | null;
     if (s?.version !== 1 || !s.troops || typeof s.troops !== 'object') throw new Error('Invalid army state');
-    this.troops = structuredClone(s.troops); this.changed();
+    this.troops = structuredClone(s.troops); this.gear = structuredClone(s.gear ?? {}); this.spied = { ...s.spied }; this.day = s.day ?? 0; this.changed();
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;

@@ -35,6 +35,22 @@ export class MilitarySystem implements GameSystem {
   dispose() { this.resetState(); }
   resetState() { this.units = []; this.seq = 0; this.wings = {}; this.orders = []; this.changed(); }
   forces(owner: string): Forces { return this.wings[owner] ?? { air: 0, navy: 0 }; }
+  /** A fleet lost in battle. */
+  sink(owner: string) {
+    const f = this.forces(owner);
+    if (!f.navy) return false;
+    this.wings = { ...this.wings, [owner]: { ...f, navy: f.navy - 1 } };
+    this.changed();
+    return true;
+  }
+  /** An air wing shot down. */
+  downWing(owner: string) {
+    const f = this.forces(owner);
+    if (!f.air) return false;
+    this.wings = { ...this.wings, [owner]: { ...f, air: f.air - 1 } };
+    this.changed();
+    return true;
+  }
   owners(): string[] { return [...new Set([...this.units.map((u) => u.owner), ...Object.keys(this.wings)])]; }
   build(owner: string, branch: Branch): boolean {
     if (this.forces(owner)[branch] + this.pending(owner, branch) >= BRANCH_LIMIT) return false;
@@ -119,10 +135,14 @@ export class MilitarySystem implements GameSystem {
     if (!attackers.length || attackers.length + this.support(owner, holder, place) <= defence) return false;
     this.fronts[`${owner}@${place}`] = attackers.flatMap((u) => (u.region === undefined ? [] : [u.region]));
     const lost = new Set([...defenders, ...attackers.slice(0, defence)]);
+    this.casualties([...lost], owner);
     this.units = this.units.filter((u) => !lost.has(u));
     this.changed();
     return true;
   }
+
+  /** Set by the composition root: told which armies are about to fall in battle. */
+  casualties: (lost: Unit[], attacker: string) => void = () => {};
 
   /** Set by the composition root: whether these two may fight at all. */
   hostile: (owner: string, holder: string) => boolean = () => true;

@@ -18,13 +18,14 @@ export function EventList({ nameOf }: { nameOf(id: string): string }) {
   useSystems('chronicle');
   const { tr } = useLang();
   const title = useEntryTitle(nameOf);
-  const [filter, setFilter] = useState<Category | ''>('');
+  const [filter, setFilter] = useState<Category | '' | 'world'>('');
   const [open, setOpen] = useState<number>();
-  const list = chronicle.all().filter((e) => !filter || e.category === filter);
+  const list = chronicle.all().filter((e) => filter === 'world' || (chronicle.relevant(e) && (!filter || e.category === filter)));
   return (
     <div className="events">
       <div className="events__filters">
         {(['', ...CATEGORIES] as const).map((c) => <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>{tr(c ? CATEGORY_LABEL[c] : 'الكل')}</button>)}
+        <button aria-pressed={filter === 'world'} onClick={() => setFilter('world')}>{tr('أخبار العالم')}</button>
         {chronicle.unread > 0 && <button onClick={() => chronicle.markRead()}>{tr('تعليم الكل كمقروء')}</button>}
       </div>
       {!list.length && <p className="empty">{tr('لا أحداث بعد.')}</p>}

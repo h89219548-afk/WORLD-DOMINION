@@ -38,6 +38,16 @@ export class ChronicleSystem implements GameSystem {
   private offs: (() => void)[] = [];
   /** The country whose domestic news is recorded. */
   player: () => string | null | undefined = () => null;
+  /** Set by the composition root: whether a country is close enough to the player to matter. */
+  near: (id: string) => boolean = () => false;
+
+  /** Other countries' diplomacy matters only when it touches the player, or stays among neighbours. */
+  relevant(e: Pick<Entry, 'category' | 'a' | 'b'>) {
+    const me = this.player();
+    if (!me || e.category !== 'diplomacy') return true;
+    const ids = [e.a, e.b].filter((id): id is string => !!id);
+    return !ids.length || ids.includes(me) || ids.every((id) => this.near(id));
+  }
 
   init(ctx: SystemScope) {
     const mine = (id: string) => id === this.player();
@@ -58,7 +68,14 @@ export class ChronicleSystem implements GameSystem {
 
   add(entry: NewEntry) {
     const id = (this.entries[0]?.id ?? 0) + 1;
-    this.entries = [{ ...entry, id, day: this.day, date: this.date, read: false }, ...this.entries].slice(0, 200);
+    const list = [{ ...entry, id, day: this.day, date: this.date, read: !this.relevant(entry) }, ...this.entries];
+    // A full log forgets far-away news first.
+    if (list.length > 200) {
+      let at = list.length - 1;
+      while (at > 0 && this.relevant(list[at]!)) at--;
+      list.splice(at || list.length - 1, 1);
+    }
+    this.entries = list;
     this.changed();
   }
   markRead(id?: number) {

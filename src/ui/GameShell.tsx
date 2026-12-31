@@ -1,3 +1,4 @@
+import { war } from '../systems/war/WarSystem';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CountryFlag } from '../components/common/CountryFlag';
 import { Icon } from '../components/common/Icon';
@@ -154,7 +155,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
   // Units are drawn on the map and can be ordered from it, so they are sent on every military change.
   const [armyCard, setArmyCard] = useState<ArmyTarget | null>(null);
   useEffect(() => {
-    const open = (e: Event) => setArmyCard({ ids: [(e as CustomEvent<number>).detail] });
+    const open = (e: Event) => { const d = (e as CustomEvent<number | 'air' | 'navy'>).detail; setArmyCard(typeof d === 'string' ? { force: d } : { ids: [d] }); };
     window.addEventListener('wd-army', open);
     return () => window.removeEventListener('wd-army', open);
   }, []);
@@ -180,7 +181,9 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), region: u.region, to: u.to && iso(u.to), progress: u.progress, days: u.days,
           p: u.region === undefined ? undefined : u.from, q: u.to && u.toRegion !== undefined ? u.dest : undefined,
           name: u.owner === me ? armyName(u.num ?? u.id, tr) : undefined,
-          tank: tanks.has(u.owner), icons: icons(u.owner) })) }, window.location.origin);
+          tank: tanks.has(u.owner), icons: icons(u.owner),
+          // Armies on a front: enemies on their way to you or on your land, and yours on enemy land.
+          fight: u.owner === me ? u.at !== me && war.atWar(territory.ownerOf(u.at)) : war.atWar(u.owner) && !!me && (u.at === me || u.to === me) })) }, window.location.origin);
     };
     const order = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frame?.contentWindow || event.data?.version !== 1) return;
@@ -347,7 +350,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
 
   const country = <CountryPanel date={engine.state.getState().clock.date} repository={geography} selectedId={selectedId ?? playerId ?? undefined} playerId={playerId} onSelect={pick} onLoaded={onCountriesLoaded} onChoose={choose} />;
   const unread = chronicle.unread;
-  const latest = chronicle.all()[0];
+  const latest = chronicle.all().find((e) => chronicle.relevant(e));
   const pending = pendingId ? geography.getById(pendingId) : undefined;
 
   const tab = (id: Sheet | 'map', label: string, icon: Parameters<typeof Icon>[0]['name'], badge?: number) => (

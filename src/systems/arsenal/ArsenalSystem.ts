@@ -60,13 +60,23 @@ export class ArsenalSystem implements GameSystem {
     return true;
   }
 
-  /** Rivals arm over time: tanks from their own industry, or imported if they have none. */
-  grant(country: string, years: number, amount: number) {
-    const own = FAMILIES.find((f) => country.endsWith(`:${f.iso}`)) ?? family('ru');
-    const models = modelsOf(own.id, 'tank');
+  /** Purchases destroyed in battle. */
+  lose(country: string, model: string, batches: number) {
+    const stock = this.of(country), have = this.count(country, model), gone = Math.min(have, batches);
+    if (gone <= 0) return;
+    this.stocks = { ...this.stocks, [country]: { ...stock, count: { ...stock.count, [model]: have - gone } } };
+    this.changed();
+  }
+
+  /** Rivals arm over time from their own industry, or import if they have none. */
+  grant(country: string, years: number, amount: number, branch: Branch = 'tank') {
+    const home = FAMILIES.find((f) => country.endsWith(`:${f.iso}`));
+    const own = home && modelsOf(home.id, branch).length ? home : family('ru');
+    const models = modelsOf(own.id, branch);
+    if (!models.length) return;
     const tier = Math.min(models.length, 1 + Math.floor(years));
     const model = modelName(models[tier - 1]!);
-    const stock = this.of(country), key = line(own.id, 'tank');
+    const stock = this.of(country), key = line(own.id, branch);
     this.stocks = { ...this.stocks, [country]: { ...stock, tier: { ...stock.tier, [key]: Math.max(tier, stock.tier[key] ?? 0) }, count: { ...stock.count, [model]: this.count(country, model) + amount } } };
     this.changed();
   }

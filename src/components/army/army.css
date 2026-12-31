@@ -10,3 +10,5 @@
 .army-group figure { margin: 0; padding: 4px; background: #d2bf92; color: #2a2012; border-radius: 8px; }
 .army-group figure .weapon-art { display: block; width: 100%; height: 150px; }
 .army-group figcaption { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; padding-inline: 4px; }
+.army-assign { display: flex; gap: 4px; }
+.army-assign button { flex: 1; }

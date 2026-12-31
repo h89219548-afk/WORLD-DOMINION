@@ -13,7 +13,10 @@ import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
-import { gap, provincesOf } from '../systems/war/geo';
+import { gap, neighbours, provincesOf } from '../systems/war/geo';
+import { air } from '../systems/air/AirSystem';
+import { events } from '../systems/events/EventsSystem';
+import { naval } from '../systems/naval/NavalSystem';
 import { army } from '../systems/army/ArmySystem';
 import { war } from '../systems/war/WarSystem';
 import { RivalSystem } from '../systems/military/RivalSystem';
@@ -45,6 +48,11 @@ export function useEngine(repository: GeoRepository) {
       return found ? { region: at, point: [found[1], found[2]] } : undefined;
     };
     military.bonus = (units) => army.bonus(units);
+    military.casualties = (lost, attacker) => {
+      army.casualties(lost);
+      const me = engine.state.getState().player.activeCountryId, mine = me ? army.report[me] : undefined;
+      if (mine && attacker !== me) chronicle.add({ category: 'crisis', title: 'خسرت {n} من جيوشك أمام {a}', a: attacker, n: mine.armies });
+    };
     war.prefer = (attacker, place) => military.front(attacker, place);
     engine.register(military);
     engine.register(army);
@@ -91,7 +99,7 @@ export function useEngine(repository: GeoRepository) {
       if (!c.geometry) { const center = CENTERS[c.id.slice(8)]; return center ? [{ id: c.id, center }] : []; }
       const [w, s, e, n] = computeBounds(c.geometry);
       return [{ id: c.id, center: [(w + e) / 2, (s + n) / 2] as [number, number] }];
-    }), (a) => !war.atWar(a), (rival, years, amount) => arsenal.grant(rival, years, amount)));
+    }), (a) => !war.atWar(a), (rival, years, amount, branch) => arsenal.grant(rival, years, amount, branch), (rival, unit, troop) => { army.recruit(rival, unit, troop); }));
     power.player = () => engine.state.getState().player.activeCountryId;
     engine.register(power);
     security.player = power.player;
@@ -100,8 +108,15 @@ export function useEngine(repository: GeoRepository) {
     engine.register(war);
     // Nothing is attacked without a war. Occupied land may always be fought over.
     military.hostile = (a, b) => war.atWar(a) || war.atWar(b) || territory.ownerOf(a) !== a || territory.ownerOf(b) !== b;
+    naval.player = power.player;
+    engine.register(naval);
+    air.player = power.player;
+    engine.register(air);
+    events.player = power.player;
+    engine.register(events);
     // Last, so it is restored after the systems whose changes it records.
     chronicle.player = () => engine.state.getState().player.activeCountryId;
+    chronicle.near = (id) => { const me = chronicle.player(); return !!me && neighbours(me).includes(id); };
     engine.register(chronicle);
     return { engine, active };
   });

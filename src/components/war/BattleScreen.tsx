@@ -4,7 +4,8 @@ import { army, type Losses } from '../../systems/army/ArmySystem';
 import { BRANCHES } from '../../systems/arsenal/weapons';
 import { chronicle } from '../../systems/chronicle/ChronicleSystem';
 import { artUrl } from '../army/icons';
-import { military } from '../../systems/military/MilitarySystem';
+import { BOMBARD_COST, military, PLANS, type PlanId } from '../../systems/military/MilitarySystem';
+import { CountUp } from './CountUp';
 import { war } from '../../systems/war/WarSystem';
 import { provincesOf } from '../../systems/war/geo';
 import { territory } from '../../systems/territory/TerritorySystem';
@@ -35,6 +36,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const ours = territory.ownerOf(playerId);
   const occupied = ours !== playerId;
   const [exile, setExile] = useState(false);
+  const [plan, setPlan] = useState<PlanId>('direct');
   const still = military.all().filter((u) => !u.to);
   const fronts = [...new Set(still.filter((u) => u.owner === playerId).map((u) => u.at))]
     .filter((id) => id !== playerId && territory.ownerOf(id) !== ours && war.atWar(territory.ownerOf(id)));
@@ -47,7 +49,8 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const mine = won?.mine ?? still.filter((u) => u.owner === playerId && u.at === place).length;
   const theirs = won?.theirs ?? (place ? military.garrison(place, holder) : 0);
   const support = military.support(playerId, holder, place);
-  const enough = mine + support > theirs;
+  const enough = mine + support > theirs + PLANS[plan].need;
+  const armed = plan !== 'bombard' || military.forces(playerId).air > 0;
   // Rivals march on the player: say so while there is still time to defend.
   const threats = [...new Set(military.all().filter((u) => u.owner !== playerId && (u.to === playerId || (!u.to && u.at === playerId))).map((u) => u.owner))];
   const close = () => { setOpen(undefined); setWon(undefined); };
@@ -55,7 +58,8 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const attack = () => {
     if (!place) return;
     army.report = {};
-    if (!military.attack(playerId, place, holder)) return;
+    if (!armed || !military.attack(playerId, place, holder, PLANS[plan])) return;
+    if (plan === 'bombard') economy.charge(playerId, BOMBARD_COST);
     const report = army.report;
     const before = territory.ownerOf(place);
     const taken = war.occupy(playerId, place) ?? '';
@@ -63,15 +67,15 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
     const first = before !== ours && territory.ownerOf(place) === ours && territory.events().filter((e) => e.type === 'annexed' && e.target === place && e.by === ours).length === 1;
     const spoils = first ? (economy.get(place)?.gdp.nominal ?? 0) * 0.3 : 0;
     if (spoils) { economy.earn(playerId, spoils); chronicle.add({ category: 'decision', title: 'غنائم ضم {a}', a: place }); }
-    setWon({ place, holder, mine, theirs, lost: Math.min(mine, theirs), taken, report, spoils });
+    setWon({ place, holder, mine, theirs, lost: report[playerId]?.armies ?? 0, taken, report, spoils });
   };
   const retreat = () => {
     if (home) military.all().filter((u) => u.owner === playerId && !u.to && u.at === place).forEach((u) => military.move(u.id, playerId, home));
     close();
   };
   const losses = (title: string, l?: Losses) => <p className="hall-result"><b>{title}</b>: {l ? <>
-    {tr('الجيوش')} <bdi>{l.armies}</bdi> · {tr('الجنود')} <bdi>{number(l.soldiers)}</bdi>
-    {BRANCHES.filter(([b]) => l.equipment[b]).map(([b, name]) => <span key={b}> · {tr(name)} <bdi>{number(l.equipment[b]!)}</bdi></span>)}
+    {tr('الجيوش')} <bdi><CountUp to={l.armies} /></bdi> · {tr('الجنود')} <bdi><CountUp to={l.soldiers} /></bdi>
+    {BRANCHES.filter(([b]) => l.equipment[b]).map(([b, name]) => <span key={b}> · {tr(name)} <bdi><CountUp to={l.equipment[b]!} /></bdi></span>)}
   </> : tr('لا جيوش')}</p>;
   /** At most five tanks a side are drawn; the exact numbers are written underneath. */
   const side = (art: string, n: number, x: number, flip: boolean, dead: number) => Array.from({ length: Math.min(5, n) }, (_, i) => <Tank key={i} art={art} x={x + (i % 2) * (flip ? -20 : 20)} y={30 + i * 26} flip={flip} dead={i < dead} />);
@@ -113,9 +117,13 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
           {won.spoils > 0 && <p className="hall-result">🏆 {tr('ضممت الدولة كاملة! الغنائم')}: <bdi>${number(Math.round(won.spoils / 1e6))}</bdi> {tr('مليون')}</p>}
           <button className="primary" onClick={close}>{tr('إغلاق')}</button>
         </> : <>
+          <div className="battle-plans" role="radiogroup" aria-label={tr('خطة المعركة')}>
+            {([['direct', 'هجوم مباشر', 'الخسائر كاملة'], ['flank', 'التفاف', 'يلزم قوة أكثر وتخسر جيشا أقل'], ['bombard', 'قصف أولًا', 'يلزم طيران ومال، ويضعف الدفاع']] as const).map(([id, name, note]) =>
+              <button key={id} role="radio" aria-checked={plan === id} onClick={() => setPlan(id)}><b>{tr(name)}</b><small>{tr(note)}</small></button>)}
+          </div>
           {!enough && <p className="hall-result">{tr('قواتك لا تكفي. لازم تكون أكثر من الدفاع.')}</p>}
           <div className="battle-actions">
-            <button className="danger" disabled={!enough} onClick={attack}>{tr('اهجم')}</button>
+            <button className="danger" disabled={!enough || !armed} onClick={attack}>{tr('اهجم')}</button>
             <button disabled={!home} onClick={retreat}>{tr('انسحب')}</button>
             <button onClick={close}>{tr('لاحقًا')}</button>
           </div>

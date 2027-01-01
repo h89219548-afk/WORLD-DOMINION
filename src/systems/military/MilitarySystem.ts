@@ -21,6 +21,19 @@ export const BUILD_DAYS: Forces = { air: 90, navy: 180 };
 export interface Order { owner: string; branch: Branch; days: number }
 
 /** Land formations travel one step per game day; air wings and fleets are national counts. */
+/** How an attack is made: `need` is the extra strength it takes, `spare` the armies it saves. */
+export interface Plan { need: number; spare: number }
+export const PLANS = {
+  direct: { need: 0, spare: 0 },
+  /** Going round takes more strength and costs one army less. */
+  flank: { need: 1, spare: 1 },
+  /** Shelling first softens the defence; it needs aircraft and costs money. */
+  bombard: { need: -1, spare: 1 },
+} as const satisfies Record<string, Plan>;
+export type PlanId = keyof typeof PLANS;
+/** Share of monthly GDP one bombardment costs. */
+export const BOMBARD_COST = 0.01;
+
 export class MilitarySystem implements GameSystem {
   readonly id = 'military';
   private units: Unit[] = [];
@@ -126,15 +139,15 @@ export class MilitarySystem implements GameSystem {
   }
 
   /** Defence is the local militia plus the holder's units there. Winning costs as many units as the defence. */
-  attack(owner: string, place: string, holder: string): boolean {
+  attack(owner: string, place: string, holder: string, plan: Plan = PLANS.direct): boolean {
     if (owner === holder || !this.hostile(owner, holder)) return false;
     const here = this.units.filter((u) => !u.to && u.at === place);
     const attackers = here.filter((u) => u.owner === owner);
     const defenders = here.filter((u) => u.owner === holder);
     const defence = this.garrison(place, holder);
-    if (!attackers.length || attackers.length + this.support(owner, holder, place) <= defence) return false;
+    if (!attackers.length || attackers.length + this.support(owner, holder, place) <= defence + plan.need) return false;
     this.fronts[`${owner}@${place}`] = attackers.flatMap((u) => (u.region === undefined ? [] : [u.region]));
-    const lost = new Set([...defenders, ...attackers.slice(0, defence)]);
+    const lost = new Set([...defenders, ...attackers.slice(0, Math.max(0, defence - plan.spare))]);
     this.casualties([...lost], owner);
     this.units = this.units.filter((u) => !lost.has(u));
     this.victors(attackers.filter((u) => !lost.has(u)));

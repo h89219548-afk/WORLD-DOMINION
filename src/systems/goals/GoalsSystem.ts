@@ -22,6 +22,24 @@ const clean = (): State => ({ start: null, ending: null, read: false, done: [], 
 const MAGHREB = ['country:DZA', 'country:MAR', 'country:TUN', 'country:LBY', 'country:MRT'];
 interface Mission { id: string; title: string; goal: number; reward: number; have(me: string, base: number): number; for?(me: string): boolean }
 const gdp = (me: string) => economy.get(me)?.gdp.nominal ?? 0;
+/** One regional ambition for players who start there: take this many of the other states around you. */
+const REGIONS: readonly [string, string, string, number][] = [
+  ['gulf', 'وحّد الخليج', 'SAU ARE QAT KWT BHR OMN', 4],
+  ['nile', 'سيطر على وادي النيل', 'EGY SDN SSD ETH UGA', 3],
+  ['levant', 'وحّد بلاد الشام والرافدين', 'SYR JOR LBN IRQ PSE', 3],
+  ['europe', 'تزعّم أوروبا الغربية', 'FRA DEU ITA ESP GBR BEL NLD PRT CHE AUT', 4],
+  ['balkans', 'وحّد البلقان', 'SRB HRV BIH ALB MKD MNE BGR ROU GRC', 4],
+  ['east', 'سيطر على شرق أوروبا', 'RUS UKR BLR POL MDA LTU LVA EST', 3],
+  ['sahel', 'وحّد الساحل الإفريقي', 'MLI NER TCD BFA SEN NGA', 3],
+  ['asia', 'تزعّم شرق آسيا', 'CHN JPN KOR PRK MNG TWN', 2],
+  ['south', 'وحّد جنوب آسيا', 'IND PAK BGD LKA NPL AFG', 3],
+  ['latin', 'وحّد أمريكا الجنوبية', 'BRA ARG CHL PER COL VEN BOL PRY URY ECU', 4],
+  ['north', 'تزعّم أمريكا الشمالية', 'USA CAN MEX CUB GTM', 2],
+];
+const region = (id: string, title: string, codes: string, goal: number): Mission => {
+  const list = codes.split(' ').map((c) => `country:${c}`);
+  return { id, title, goal, reward: 0.1, have: (me) => territory.heldBy(me).filter((c) => list.includes(c)).length, for: (me) => list.includes(me) };
+};
 /** Small goals on the way to victory. `reward` is a share of monthly GDP paid once. */
 export const MISSIONS: readonly Mission[] = [
   { id: 'armies', title: 'امتلك 5 جيوش', goal: 5, reward: 0.01, have: (me) => military.all().filter((u) => u.owner === me).length },
@@ -32,6 +50,7 @@ export const MISSIONS: readonly Mission[] = [
   { id: 'first', title: 'ضم أول دولة', goal: 1, reward: 0.03, have: (me) => territory.heldBy(me).length },
   { id: 'five', title: 'احكم 5 دول', goal: 5, reward: 0.05, have: (me) => territory.heldBy(me).length },
   { id: 'maghreb', title: 'وحّد المغرب العربي', goal: 4, reward: 0.1, have: (me) => territory.heldBy(me).filter((id) => MAGHREB.includes(id)).length, for: (me) => MAGHREB.includes(me) },
+  ...REGIONS.map(([id, title, codes, goal]) => region(id, title, codes, goal)),
 ];
 export const MISSION_DAYS = 10;
 

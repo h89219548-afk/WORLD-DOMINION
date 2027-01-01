@@ -85,7 +85,7 @@
 
 /* Phone held sideways: the desktop layout, made compact. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .shell:not(.shell--mobile) { --nav: 52px; grid-template-rows: 40px minmax(0, 1fr) auto; font-size: .85rem; }
+  .shell:not(.shell--mobile) { --nav: 52px; grid-template-rows: 40px minmax(0, 1fr) auto; font-size: .92rem; }
   .shell:not(.shell--mobile).shell--nav { --nav: 168px; }
   .shell:not(.shell--mobile).shell--info { --info: min(320px, 42vw); }
   .shell:not(.shell--mobile).shell--section { --section: min(340px, 46vw); }

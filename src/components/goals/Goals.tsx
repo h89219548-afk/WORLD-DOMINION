@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLang } from '../../i18n';
 import { CONQUEST, goals, WEALTH, type Ending } from '../../systems/goals/GoalsSystem';
 import { coldWar } from '../../systems/coldwar/ColdWarSystem';
@@ -67,10 +67,12 @@ export function EndingAlert({ onEnding }: { onEnding(): void }) {
 export function DecisionAlert() {
   useSystems('decisions');
   const { tr } = useLang();
+  const [opened, setOpened] = useState<string>();
   const dilemma = decisions.pending();
   if (!dilemma) return null;
+  if (opened !== dilemma.id) return <button className="news-chip news-chip--decision" onClick={() => setOpened(dilemma.id)}>❓ {tr('قرار')}</button>;
   return <div className="war-news decision" role="dialog" aria-label={tr('قرار')}>
     <b>{tr(dilemma.title)}</b>
-    {dilemma.choices.map((c, i) => <button key={c.label} onClick={() => decisions.choose(i as 0 | 1)}>{tr(c.label)}<small>{tr(c.effect)}</small></button>)}
+    {dilemma.choices.map((c, i) => <button key={c.label} onClick={() => { setOpened(undefined); decisions.choose(i as 0 | 1); }}>{tr(c.label)}<small>{tr(c.effect)}</small></button>)}
   </div>;
 }

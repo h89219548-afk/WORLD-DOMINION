@@ -11,6 +11,7 @@ import { media } from '../systems/media/MediaSystem';
 import { industry } from '../systems/industry/IndustrySystem';
 import { arsenal } from '../systems/arsenal/ArsenalSystem';
 import { military } from '../systems/military/MilitarySystem';
+import { operations } from '../systems/operations/OperationsSystem';
 import { power } from '../systems/power/PowerSystem';
 import { security } from '../systems/security/SecuritySystem';
 import { gap, neighbours, provincesOf } from '../systems/war/geo';
@@ -59,6 +60,7 @@ export function useEngine(repository: GeoRepository) {
     war.prefer = (attacker, place) => military.front(attacker, place);
     engine.register(military);
     engine.register(army);
+    engine.register(operations);
     engine.register(arsenal);
     occupation.player = () => engine.state.getState().player.activeCountryId;
     occupation.revolted = (country, holder, name) => war.revolt(country, holder, name);

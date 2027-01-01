@@ -32,6 +32,8 @@ const ART: Record<SectionId, ReactNode> = {
   power: <><path d="M3 9l6 5 4-9 4 9 6-5-2 12H5z" fill={GOLD} /><path d="M5 22h16v3H5z" fill={GOLD} /><path d="M26 6l3 14h-6z" fill={INK} /><path d="M22 20h8v2h-8zM24.800 22h2.400v7h-2.400z" fill={INK} /></>,
   // A ballot going into a box.
   rivalry: <><path d="M10 3h12v13H10z" fill={INK} /><path d="M12.500 9l3 3 5-6" fill="none" stroke="#2f7d4f" strokeWidth="2.200" /><path d="M5 15h22v14H5z" fill={GOLD} /><path d="M9 15h14v2.500H9z" fill={DARK} /></>,
+  // A warship under a crosshair.
+  operations: <><path d="M3 21h26l-4 7H8z" fill={INK} /><path d="M10 16h11v5H10zM14 12h4v4h-4z" fill={INK} /><circle cx="16" cy="8" r="5" fill="none" stroke={GOLD} strokeWidth="1.800" /><path d="M16 1v5M16 10v5M9 8h5M18 8h5" stroke={GOLD} strokeWidth="1.800" /></>,
   // A megaphone.
   media: <><path d="M5 13h6l13-8v22l-13-8H5z" fill={INK} /><path d="M7 20h5l2 8h-4z" fill={INK} /><path d="M24 5h3v22h-3z" fill={GOLD} /><path d="M29 12q3 4 0 8" fill="none" stroke={GOLD} strokeWidth="1.800" /></>,
   // A white dove.

@@ -41,6 +41,8 @@ import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
 import { WarBoard } from '../components/war/WarBoard';
 import { ColdWarPanel } from '../components/war/ColdWarPanel';
+import { OperationsPanel } from '../components/operations/OperationsPanel';
+import { operations, STRAITS } from '../systems/operations/OperationsSystem';
 import { NuclearPanel } from '../components/war/NuclearPanel';
 import { DecisionAlert, EndingAlert, GoalsPanel } from '../components/goals/Goals';
 import { PartyPicker, RivalryPanel } from '../components/rivalry/Rivalry';
@@ -178,10 +180,17 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       const best = (owner: string, branches: Parameters<typeof army.stock>[1]) => branches.flatMap((b) => army.stock(owner, [b]).sort((x, y) => y.tier - x.tier).slice(0, 1)).map((e) => ref(artUrl(e)));
       const shown = new Map<string, number[]>();
       const icons = (owner: string) => { let found = shown.get(owner); if (!found) shown.set(owner, (found = best(owner, LAND))); return found; };
-      const forces = me && home ? (['air', 'navy'] as const).map((kind, i) => ({ kind, count: military.forces(me)[kind], p: [home[0] + (i ? 2.5 : -2.5), home[1] + 2], icons: best(me, kind === 'air' ? ['air'] : ['navy', 'sub']) })).filter((f) => f.count) : [];
+      const forces = me && home ? (['air', 'navy'] as const).map((kind, i) => ({ kind, count: operations.free(me, kind), p: [home[0] + (i ? 2.5 : -2.5), home[1] + 2], icons: best(me, kind === 'air' ? ['air'] : ['navy', 'sub']) })).filter((f) => f.count) : [];
+      const strike = operations.lastStrike();
+      const fleets = operations.all().filter((f) => f.owner === me).map((f) => {
+        const to = STRAITS.find((s) => s.id === f.strait)!.at, t = f.progress / f.days;
+        // Two forces at one strait stand side by side.
+        const side = f.branch === 'air' ? 1.2 : -1.2;
+        return { kind: f.branch, p: [f.from[0] + (to[0] + side - f.from[0]) * t, f.from[1] + (to[1] - f.from[1]) * t], q: t < 1 ? [to[0] + side, to[1]] : undefined, left: f.days - f.progress };
+      });
       const tanks = new Set<string>();
       for (const owner of new Set(military.all().map((u) => u.owner))) if (army.stock(owner, ['tank']).length) tanks.add(owner);
-      frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: me ? iso(me) : null, forces, art,
+      frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: me ? iso(me) : null, forces, art, fleets, strike: strike && { seq: strike.seq, p: strike.at },
         units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), region: u.region, to: u.to && iso(u.to), progress: u.progress, days: u.days,
           p: u.region === undefined ? undefined : u.from, q: u.to && u.toRegion !== undefined ? u.dest : undefined,
           name: u.owner === me ? `${armyName(u.num ?? u.id, tr)}${army.rank(u.id) ? ` ${'◆'.repeat(army.rank(u.id))}` : ''}` : undefined,
@@ -204,9 +213,9 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       }
     };
     window.addEventListener('message', order);
-    const stop = military.subscribe(send), more = army.subscribe(send);
+    const stop = military.subscribe(send), more = army.subscribe(send), ops = operations.subscribe(send);
     const timer = window.setTimeout(send, 500);
-    return () => { window.clearTimeout(timer); window.removeEventListener('message', order); stop(); more(); };
+    return () => { window.clearTimeout(timer); window.removeEventListener('message', order); stop(); more(); ops(); };
   }, [mapLoads, loaded, geography, player.activeCountryId, lang]);
   const moveArmy = (id: number) => {
     strategicMapFrame.current?.contentWindow?.postMessage({ type: 'WD_UNIT_SELECT', version: 1, id }, window.location.origin);
@@ -320,6 +329,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'population': return <Population {...econ} />;
       case 'resources': return <Resources {...econ} />;
       case 'military': return <Military countryId={playerId} countries={countries} date={clock.date} />;
+      case 'operations': return <OperationsPanel countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} />;
       case 'diplomacy': return <><Relations countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} /><Diplomacy countryId={playerId} countries={countries} date={clock.date} /></>;
       case 'intelligence': return <Intelligence countryId={playerId} countries={countries} />;
       case 'infrastructure': return <><Projects countryId={playerId} group="infrastructure" /><InfrastructureScreen countryId={playerId} /></>;

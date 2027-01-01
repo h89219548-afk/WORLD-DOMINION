@@ -92,6 +92,16 @@ export class MilitarySystem implements GameSystem {
     this.changed();
   }
 
+  /** Destroys one of a country's armies standing in a province, if any. */
+  bombard(owner: string, region: number, attacker: string): boolean {
+    const hit = this.units.find((u) => u.owner === owner && !u.to && u.at === owner && u.region === region);
+    if (!hit) return false;
+    this.casualties([hit], attacker, owner);
+    this.units = this.units.filter((u) => u !== hit);
+    this.changed();
+    return true;
+  }
+
   /** Ten units, plus one for each occupied country that needs a garrison. */
   unitLimit: (owner: string) => number = () => 10;
 

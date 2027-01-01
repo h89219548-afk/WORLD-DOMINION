@@ -18,12 +18,17 @@ export type AirResult = 'won' | 'bombed' | 'lost' | 'shot';
 const STRIKE_NEWS: Record<AirResult, string> = { won: 'انتصار جوي على {a}', bombed: 'طائراتك قصفت {a}', lost: 'مقاتلات {a} اعترضت سربك وأسقطته', shot: 'الدفاع الجوي في {a} أسقط سربك' };
 const RAID_NEWS: Record<AirResult, string> = { won: 'خسرت سربا في صد غارة {a}', bombed: 'غارة جوية من {a} على مصانعك', lost: 'مقاتلاتك أسقطت سربا من {a}', shot: 'دفاعك الجوي أسقط طائرات {a}' };
 
+export interface Tally { wings: number; armies: number; theirWings: number; theirArmies: number }
+const NO_LOSSES: Tally = { wings: 0, armies: 0, theirWings: 0, theirArmies: 0 };
+
 /** Air wings bomb during a war; fighters and air defence try to stop them. */
 export class AirSystem implements GameSystem {
   readonly id = 'air';
   private downed: Record<string, number> = {};
   private ready: Record<string, number> = {};
   private results: Record<string, AirResult> = {};
+  /** What the air war against each enemy has cost both sides. */
+  private tallies: Record<string, Tally> = {};
   private day = 0;
   private version = 0;
   private listeners = new Set<() => void>();
@@ -31,7 +36,9 @@ export class AirSystem implements GameSystem {
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.downed = {}; this.ready = {}; this.results = {}; this.day = 0; this.changed(); }
+  resetState() { this.downed = {}; this.ready = {}; this.results = {}; this.tallies = {}; this.day = 0; this.changed(); }
+  tally(enemy: string): Tally { return this.tallies[enemy] ?? NO_LOSSES; }
+  private count(enemy: string, key: keyof Tally, by: number) { if (by > 0) this.tallies = { ...this.tallies, [enemy]: { ...this.tally(enemy), [key]: this.tally(enemy)[key] + by } }; }
 
   private gdp(country: string) { return (economy.get(country)?.gdp.nominal ?? 0) * 12; }
   private pieces(country: string, branches: Branch[]) {
@@ -62,12 +69,17 @@ export class AirSystem implements GameSystem {
     let result: AirResult = 'bombed';
     if (this.wings(on)) result = this.strength(from) * (0.5 + roll('a')) >= this.strength(on) * (0.5 + roll('d')) ? 'won' : 'lost';
     else if (roll('aa') < this.defence(on)) result = 'shot';
-    if (result === 'won') this.down(on);
-    else if (result !== 'bombed') this.down(from);
+    const me = this.player(), enemy = from === me ? on : from;
+    const loser = result === 'won' ? on : result === 'bombed' ? undefined : from;
+    if (loser) { this.down(loser); this.count(enemy, loser === me ? 'wings' : 'theirWings', 1); }
     if (result === 'won' || result === 'bombed') {
       economy.develop(on, { capacity: -0.008 });
       // Bombs that nothing stops also hit an army; the player keeps at least one.
-      if (result === 'bombed' && (on !== this.player() || military.all().filter((u) => u.owner === on).length > 1)) military.destroy(on, 1);
+      if (result === 'bombed' && (on !== this.player() || military.all().filter((u) => u.owner === on).length > 1)) {
+        const before = military.all().length;
+        military.destroy(on, 1);
+        this.count(enemy, on === me ? 'armies' : 'theirArmies', before - military.all().length);
+      }
     }
     return result;
   }
@@ -96,11 +108,11 @@ export class AirSystem implements GameSystem {
     this.changed();
   }
 
-  saveState() { return { version: 1, downed: this.downed, ready: this.ready, results: this.results, day: this.day }; }
+  saveState() { return { version: 1, downed: this.downed, ready: this.ready, results: this.results, tallies: this.tallies, day: this.day }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; downed?: Record<string, number>; ready?: Record<string, number>; results?: Record<string, AirResult>; day?: number } | null;
+    const s = state as { version?: unknown; downed?: Record<string, number>; ready?: Record<string, number>; results?: Record<string, AirResult>; tallies?: Record<string, Tally>; day?: number } | null;
     if (s?.version !== 1 || !s.downed || !s.ready) throw new Error('Invalid air state');
-    this.downed = { ...s.downed }; this.ready = { ...s.ready }; this.results = { ...s.results }; this.day = s.day ?? 0; this.changed();
+    this.downed = { ...s.downed }; this.ready = { ...s.ready }; this.results = { ...s.results }; this.tallies = { ...s.tallies }; this.day = s.day ?? 0; this.changed();
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;

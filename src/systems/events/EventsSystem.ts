@@ -4,7 +4,7 @@ import { chronicle, type Category } from '../chronicle/ChronicleSystem';
 import { economy } from '../economy/EconomySystem';
 import { seededUnit } from '../politics/model';
 
-export const EVENT_DAYS = 45;
+export const EVENT_DAYS = 60;
 /** An event does not return until this many others have happened. */
 export const RECENT = 7;
 interface WorldEvent { title: string; category: Category; gain?: { capacity?: number; productivity?: number; energy?: number; food?: number }; money?: number }

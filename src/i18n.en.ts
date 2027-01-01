@@ -2071,4 +2071,7 @@ export const EN: Record<string, string> = {
   'وحّد جنوب آسيا': 'Unite South Asia',
   'وحّد أمريكا الجنوبية': 'Unite South America',
   'تزعّم أمريكا الشمالية': 'Lead North America',
+  'خسرت {n} من جيوشك و{x} جندي أمام {a}': 'You lost {n} of your armies and {x} soldiers to {a}',
+  'جيش': 'army',
+  'جارٍ تحميل الخريطة': 'Loading the map',
 };

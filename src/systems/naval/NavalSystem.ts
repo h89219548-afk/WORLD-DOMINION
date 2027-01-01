@@ -22,6 +22,8 @@ export class NavalSystem implements GameSystem {
   readonly id = 'naval';
   private sunk: Record<string, number> = {};
   private ready: Record<string, number> = {};
+  /** Fleets each side has lost at sea, by enemy. */
+  private tallies: Record<string, { mine: number; theirs: number }> = {};
   private day = 0;
   private version = 0;
   private listeners = new Set<() => void>();
@@ -29,7 +31,8 @@ export class NavalSystem implements GameSystem {
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.sunk = {}; this.ready = {}; this.day = 0; this.changed(); }
+  resetState() { this.sunk = {}; this.ready = {}; this.tallies = {}; this.day = 0; this.changed(); }
+  tally(enemy: string) { return this.tallies[enemy] ?? { mine: 0, theirs: 0 }; }
 
   fleets(country: string): number {
     if (!coastal(country)) return 0;
@@ -56,6 +59,8 @@ export class NavalSystem implements GameSystem {
     const roll = (who: string) => this.strength(who) * (0.5 + seededUnit(`${who}:sea:${this.day}`));
     const won = roll(me) >= roll(enemy);
     this.sink(won ? enemy : me);
+    const t = this.tally(enemy);
+    this.tallies = { ...this.tallies, [enemy]: won ? { ...t, theirs: t.theirs + 1 } : { ...t, mine: t.mine + 1 } };
     this.choke(won ? enemy : me, 0.01);
     return won ? 'won' : 'lost';
   }
@@ -86,11 +91,11 @@ export class NavalSystem implements GameSystem {
     this.changed();
   }
 
-  saveState() { return { version: 1, sunk: this.sunk, ready: this.ready, day: this.day }; }
+  saveState() { return { version: 1, sunk: this.sunk, ready: this.ready, tallies: this.tallies, day: this.day }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; sunk?: Record<string, number>; ready?: Record<string, number>; day?: number } | null;
+    const s = state as { version?: unknown; sunk?: Record<string, number>; ready?: Record<string, number>; tallies?: Record<string, { mine: number; theirs: number }>; day?: number } | null;
     if (s?.version !== 1 || !s.sunk || !s.ready) throw new Error('Invalid naval state');
-    this.sunk = { ...s.sunk }; this.ready = { ...s.ready }; this.day = s.day ?? 0; this.changed();
+    this.sunk = { ...s.sunk }; this.ready = { ...s.ready }; this.tallies = { ...s.tallies }; this.day = s.day ?? 0; this.changed();
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;

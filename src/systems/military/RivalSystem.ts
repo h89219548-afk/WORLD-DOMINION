@@ -37,14 +37,15 @@ export class RivalSystem implements GameSystem {
     const distance = (p: Point) => Math.hypot(p[0] - home.center[0], p[1] - home.center[1]);
     const rivals = all.filter((c) => c.id !== me && territory.ownerOf(c.id) === c.id && !this.peaceful(c.id, me))
       .sort((a, b) => distance(a.center) - distance(b.center)).slice(0, FRONTS);
-    for (const rival of rivals) this.act(rival, me, all, level);
+    // Against three enemies one of them rests from recruiting each month, so a wide war stays winnable.
+    rivals.forEach((rival, i) => this.act(rival, me, all, level, rivals.length < FRONTS || (this.turns + i) % FRONTS !== 0));
   }
 
-  private act(rival: { id: string; center: Point }, me: string, all: { id: string; center: Point }[], level: (typeof RIVALS)[keyof typeof RIVALS]) {
+  private act(rival: { id: string; center: Point }, me: string, all: { id: string; center: Point }[], level: (typeof RIVALS)[keyof typeof RIVALS], recruiting: boolean) {
     // The player's own land and everything taken since.
     const places = all.filter((c) => c.id === me || territory.ownerOf(c.id) === me);
     for (const p of places) if (military.attack(rival.id, p.id, me)) { war.occupy(rival.id, p.id); return; }
-    for (let i = 0; i < level.recruits; i++) military.recruit(rival.id, rival.center);
+    for (let i = 0; recruiting && i < level.recruits; i++) military.recruit(rival.id, rival.center);
     const mine = () => military.all().filter((u) => u.owner === rival.id);
     if (difficulty() !== 'easy') {
       const years = this.turns / 12;

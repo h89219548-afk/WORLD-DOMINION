@@ -53,6 +53,8 @@ export const MISSIONS: readonly Mission[] = [
   ...REGIONS.map(([id, title, codes, goal]) => region(id, title, codes, goal)),
 ];
 export const MISSION_DAYS = 10;
+/** Rewards have to be felt next to the monthly income. */
+export const REWARD_SCALE = 2;
 
 /** Decides when the game is won or lost. Play may go on afterwards. */
 export class GoalsSystem implements GameSystem {
@@ -79,7 +81,7 @@ export class GoalsSystem implements GameSystem {
     for (const m of this.missions(me)) {
       if (m.done || m.value < m.goal) continue;
       this.state = { ...this.state, done: [...this.state.done, m.id] };
-      economy.earn(me, gdp(me) * m.reward);
+      economy.earn(me, gdp(me) * m.reward * REWARD_SCALE);
       chronicle.add({ category: 'decision', title: 'أنجزت مهمة: {x}', a: me, x: m.title });
       this.changed();
     }

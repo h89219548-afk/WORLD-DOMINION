@@ -53,7 +53,7 @@ export function useEngine(repository: GeoRepository) {
     military.casualties = (lost, attacker) => {
       army.casualties(lost);
       const me = engine.state.getState().player.activeCountryId, mine = me ? army.report[me] : undefined;
-      if (mine && attacker !== me) chronicle.add({ category: 'crisis', title: 'خسرت {n} من جيوشك أمام {a}', a: attacker, n: mine.armies });
+      if (mine && attacker !== me) chronicle.add({ category: 'crisis', title: 'خسرت {n} من جيوشك و{x} جندي أمام {a}', a: attacker, n: mine.armies, x: mine.soldiers.toLocaleString('en') });
     };
     war.prefer = (attacker, place) => military.front(attacker, place);
     engine.register(military);

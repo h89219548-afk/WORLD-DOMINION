@@ -43,6 +43,7 @@ export function ArmyCard({ countryId, target, nameOf, onPick, onMove, onClose }:
         {!war.allWars().length ? <small>{tr('تبدأ المعارك الجوية عند الحرب.')}</small> : [...new Set(war.allWars().map((w) => w.enemy))].map((enemy) => <span key={enemy}>
           <bdi>{nameOf(enemy)}</bdi><bdi>{tr('أسرابه')}: {air.wings(enemy)}</bdi>
           <button disabled={!air.wings(countryId) || !!air.wait(enemy)} onClick={() => air.strike(enemy)}>{air.wait(enemy) ? <>{tr('الأيام المتبقية')}: <bdi>{air.wait(enemy)}</bdi></> : tr('اقصف')}</button>
+          <small>{tr('خسائرك')}: <bdi>{air.tally(enemy).wings}</bdi> {tr('سرب')}، <bdi>{air.tally(enemy).armies}</bdi> {tr('جيش')} · {tr('خسائر العدو')}: <bdi>{air.tally(enemy).theirWings}</bdi> {tr('سرب')}، <bdi>{air.tally(enemy).theirArmies}</bdi> {tr('جيش')}</small>
           {air.last(enemy) && <small>{tr(air.last(enemy)!).replace('{a}', nameOf(enemy))}</small>}
         </span>)}
         {!air.wings(countryId) && <small>{tr('تحتاج سربا واحدا على الأقل.')}</small>}
@@ -51,6 +52,7 @@ export function ArmyCard({ countryId, target, nameOf, onPick, onMove, onClose }:
         <b>{tr('المعارك البحرية')}</b>
         {!coastal(countryId) ? <small>{tr('بلدك بلا ساحل.')}</small> : !war.allWars().some((w) => coastal(w.enemy)) ? <small>{tr('تبدأ المعارك البحرية عند الحرب مع دولة لها ساحل.')}</small> : [...new Set(war.allWars().map((w) => w.enemy))].filter(coastal).map((enemy) => <span key={enemy}>
           <bdi>{nameOf(enemy)}</bdi><bdi>{tr('أساطيله')}: {naval.fleets(enemy)}</bdi>
+          <small>{tr('خسائرك')}: <bdi>{naval.tally(enemy).mine}</bdi> {tr('أسطول')} · {tr('خسائر العدو')}: <bdi>{naval.tally(enemy).theirs}</bdi> {tr('أسطول')}</small>
           <button disabled={!naval.fleets(countryId) || !!naval.wait(enemy)} onClick={() => naval.engage(enemy)}>{naval.wait(enemy) ? <>{tr('الأيام المتبقية')}: <bdi>{naval.wait(enemy)}</bdi></> : tr(naval.fleets(enemy) ? 'اشتبك' : 'حاصر')}</button>
         </span>)}
         {!naval.fleets(countryId) && coastal(countryId) && <small>{tr('تحتاج أسطولا واحدا على الأقل.')}</small>}

@@ -13,6 +13,7 @@ header{padding:2px!important}header input,header select{min-height:28px!importan
 #panel{position:absolute!important;left:6px!important;right:6px!important;bottom:4px!important;top:auto!important;width:auto!important;z-index:4;border-radius:8px;border-width:0!important;opacity:.92;pointer-events:none}#panel:not(.on):not(.army){display:none!important}#panel #info{display:block!important}
 #tools{grid-template-columns:1fr 1fr 1fr!important}
 #panel.on{position:static!important;width:auto!important;overflow:visible!important}#panel>#fg{display:none!important}</style></head><body>
+<div id="wdload" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#0f1a2e;color:#d9b45a;font:700 18px system-ui">جارٍ تحميل الخريطة…</div>
 <header><b>WORLD DOMINION</b><input id="q" placeholder="ابحث عن دولة أو مقاطعة أو مدينة"><select id="layer"><option value="">سياسية</option><option value="population">السكان</option><option value="gdp">الناتج المحلي</option><option value="fossil">إنتاج الوقود</option><option value="terrain">التضاريس</option><option value="mil">الجيش</option><option value="inf">البنية التحتية</option><option disabled>الدبلوماسية: لا بيانات</option></select><button id="lang">EN / ع</button><button id="sv">الحفظ</button></header>
 <main><canvas id="c"></canvas><div id="tools"><button id="zi">+</button><button id="zo">−</button><button id="all">العالم</button><button id="ly">المدن</button><button id="pb">حدود</button></div><div id="res"></div></main>
 <div id="panel"><div id="info">اضغط على مقاطعة</div><select id="own"></select><button id="go">نقل الملكية</button><button id="allc">ضم كل الدولة</button><button id="un">تراجع</button><button data-u="mil" data-n="1">+ جيش</button><button data-u="mil" data-n="-1">− جيش</button><button data-u="inf" data-n="1">+ بنية</button><button data-u="inf" data-n="-1">− بنية</button><input type="color" id="col" title="لون الدولة المالكة"></div>
@@ -210,7 +211,7 @@ for(const key of fxWalk.keys())if(!alive.has(+key.split('>')[0]))fxWalk.delete(k
 /* A province that changes hands keeps its old colour at the edges while the new one spreads from the middle. */
 function wdSpread(list){const first=!fxSynced;fxSynced=true;if(first||!list.length||list.length>60)return;const at=performance.now();
 for(const[p,was]of list){fxSpreads.push({p,c:color(was),at});const b=p.box;wdBoom((b[0]+b[2])/2,(b[1]+b[3])/2,1)}}
-function fxDraw(){fxFrame=0;const d=Math.min(devicePixelRatio,3),w=W(),h=H(),{k,x,y}=v,now=performance.now();
+function fxDraw(){fxFrame=0;document.getElementById('wdload')?.remove();const d=Math.min(devicePixelRatio,3),w=W(),h=H(),{k,x,y}=v,now=performance.now();
 if(fxCv.width!==Math.round(w*d)||fxCv.height!==Math.round(h*d)){fxCv.width=w*d;fxCv.height=h*d}
 fxBusy=false;const was=g;g=fxG;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,fxCv.width,fxCv.height);
 fxSpreads=fxSpreads.filter(e=>now-e.at<2200);

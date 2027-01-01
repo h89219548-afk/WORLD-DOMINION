@@ -12,7 +12,7 @@ export const positionOf = (u: Unit): Point => {
 export type Branch = 'air' | 'navy';
 export type Forces = Record<Branch, number>;
 /** Scenario costs as a share of monthly GDP. */
-export const COSTS = { army: 0.001, air: 0.002, navy: 0.003, upkeep: 0.0001 };
+export const COSTS = { army: 0.002, air: 0.004, navy: 0.006, upkeep: 0.0002 };
 export const BRANCH_LIMIT = 10;
 /** Units a country keeps cheaply. Each one above that costs three times as much. */
 export const BASE_UNITS = 10;

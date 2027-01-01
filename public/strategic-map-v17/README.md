@@ -1,6 +1,6 @@
 # WORLD DOMINION map (standalone)
 افتح world-dominion-map.html في المتصفح مباشرة؛ لا يحتاج إنترنت ولا تثبيت.
-البيانات المصدّرة في data/، والتدقيق والاختبارات في docs/.
+البيانات مدمجة داخل ملف الخريطة نفسه.
 
 الأعلام: flag-icons 7.5.0 (MIT، انظر LICENSE-flag-icons).
 

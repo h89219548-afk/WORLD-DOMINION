@@ -23,3 +23,9 @@ test('each plan trades strength needed against armies lost', () => {
   expect(fight(2, PLANS.bombard)).toEqual([true, 1]);
   Object.assign(military, { militia, hostile, bonus });
 });
+
+test('the air war keeps a count of what each side lost', async () => {
+  const { air } = await import('../src/systems/air/AirSystem');
+  air.resetState();
+  expect(air.tally('x')).toEqual({ wings: 0, armies: 0, theirWings: 0, theirArmies: 0 });
+});

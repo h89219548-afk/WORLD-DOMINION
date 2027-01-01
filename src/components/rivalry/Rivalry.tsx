@@ -45,7 +45,7 @@ export function RivalryPanel({ countryId }: { countryId: string }) {
       <div className="hall-card">
         <b>{tr('الأحزاب')}</b>
         {[...s.parties].sort((a, b) => b.popularity - a.popularity).map((p) => <div key={p.id} className="rival-row">
-          <span>{tr(p.name)}{p.id === c.party ? ' ★' : ''} <bdi>{Math.round(p.popularity)}%</bdi><progress max={100} value={p.popularity} /></span>
+          <span>{tr(p.name)}{p.id === c.party ? ' ◆' : ''} <bdi>{Math.round(p.popularity)}%</bdi><progress max={100} value={p.popularity} /></span>
           {p.id !== c.party && <button disabled={rivalry.waiting(countryId, 'attack')} onClick={() => rivalry.attack(countryId, p.id)}>{tr('هاجمه')}</button>}
         </div>)}
       </div>

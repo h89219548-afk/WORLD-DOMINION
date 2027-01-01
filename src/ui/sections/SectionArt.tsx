@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { GROUPS, type SectionId } from './list';
 
 /** One colour for each group, so a picture also says where it belongs. */
-const COLOURS = ['#6f7a35', '#94482f', '#4d6e68', '#7d5a3c'];
-const INK = '#f4efdf', GOLD = '#e8bd62', DARK = '#2a2012';
+const COLOURS = ['#2f5487', '#7a3f55', '#2b6b70', '#4e4a86'];
+const INK = '#f2f5fa', GOLD = '#f2b84b', DARK = '#12203a';
 
 const ART: Record<SectionId, ReactNode> = {
   // A house with a flag.
@@ -27,7 +27,7 @@ const ART: Record<SectionId, ReactNode> = {
   // A watchtower.
   security: <><path d="M8 7h16l-2-4H10zM9 8h14v7H9z" fill={INK} /><path d="M12 10h8v3h-8z" fill={DARK} /><path d="M7 15h18v2H7z" fill={GOLD} /><path d="M11 17L8 29M21 17l3 12M10 22l12 5M22 22l-12 5" stroke={INK} strokeWidth="1.800" fill="none" /></>,
   // An eye under a magnifying glass.
-  intelligence: <><circle cx="14" cy="14" r="10" fill={DARK} stroke={INK} strokeWidth="2.500" /><path d="M7 14q7-8 14 0-7 8-14 0z" fill={INK} /><circle cx="14" cy="14" r="3" fill="#4d6e68" /><path d="M21 21l8 8" stroke={GOLD} strokeWidth="4" strokeLinecap="round" /></>,
+  intelligence: <><circle cx="14" cy="14" r="10" fill={DARK} stroke={INK} strokeWidth="2.500" /><path d="M7 14q7-8 14 0-7 8-14 0z" fill={INK} /><circle cx="14" cy="14" r="3" fill="#2b6b70" /><path d="M21 21l8 8" stroke={GOLD} strokeWidth="4" strokeLinecap="round" /></>,
   // A crown and a dagger.
   power: <><path d="M3 9l6 5 4-9 4 9 6-5-2 12H5z" fill={GOLD} /><path d="M5 22h16v3H5z" fill={GOLD} /><path d="M26 6l3 14h-6z" fill={INK} /><path d="M22 20h8v2h-8zM24.800 22h2.400v7h-2.400z" fill={INK} /></>,
   // A ballot going into a box.

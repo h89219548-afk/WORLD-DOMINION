@@ -14,7 +14,13 @@
 .battle-calls p { margin: 0; padding: 6px 10px; border-radius: 8px; background: #8a3b32; font-weight: 700; }
 
 body:has(.war-news:not(.decision)) .battle-calls { top: 180px; }
+/* News waits while you are fighting. */
+body:has(.battle) .war-news, body:has(.battle) .news-chip { display: none; }
 .battle-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .battle-plans button { display: grid; gap: 2px; padding: 6px; line-height: 1.3; }
 .battle-plans small { opacity: .75; font-size: .75rem; }
 .battle-plans [aria-checked=true] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.war-forces { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: center; }
+.war-forces th, .war-forces td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.war-news.war-board { z-index: 46; max-height: 82vh; overflow-y: auto; }
+.news-chip--war { bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }

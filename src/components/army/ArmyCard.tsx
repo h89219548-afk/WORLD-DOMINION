@@ -30,7 +30,7 @@ export function ArmyCard({ countryId, target, nameOf, onPick, onMove, onClose }:
       </div>}
     </figure>)}
   </div>);
-  const head = (title: string) => <header><b>{title}</b><button onClick={onClose} aria-label={tr('إغلاق')}>✕</button></header>;
+  const head = (title: string) => <header><b>{title}</b><button onClick={onClose} aria-label={tr('إغلاق')}>×</button></header>;
 
   if ('force' in target) {
     const flying = target.force === 'air', list = army.stock(countryId, flying ? ['air'] : ['navy', 'sub']);
@@ -84,7 +84,7 @@ export function ArmyCard({ countryId, target, nameOf, onPick, onMove, onClose }:
     {head(armyName(unit.num ?? unit.id, tr))}
     {units.length > 1 && <div className="army-tabs">{units.map((u) => <button key={u.id} aria-pressed={u.id === unit.id} onClick={() => onPick({ ids: [u.id, ...target.ids.filter((i) => i !== u.id)] })}>{armyName(u.num ?? u.id, tr)}</button>)}</div>}
     <small><bdi>{place(unit.at, unit.region)}</bdi>{unit.to && <> ← <bdi>{place(unit.to, unit.toRegion)}</bdi> · {tr('الأيام المتبقية')}: <bdi>{unit.days - unit.progress}</bdi></>}</small>
-    <small>{tr(RANKS[army.rank(unit.id)]!)} <bdi>{'★'.repeat(army.rank(unit.id))}</bdi> · {tr('معارك رابحة')}: <bdi>{army.victoriesOf(unit.id)}</bdi></small>
+    <small>{tr(RANKS[army.rank(unit.id)]!)} <bdi>{'◆'.repeat(army.rank(unit.id))}</bdi> · {tr('معارك رابحة')}: <bdi>{army.victoriesOf(unit.id)}</bdi></small>
     <button className="army-move" disabled={!!unit.to} onClick={() => onMove(unit.id)}>{tr('حرّك الجيش')}</button>
     <div className="army-group">
       <b>{tr('الجنود')}: <bdi>{number(army.soldiers(unit.id))}</bdi> · {tr('قوة إضافية')} <bdi>+{army.bonus([unit])}</bdi></b>

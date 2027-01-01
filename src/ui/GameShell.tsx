@@ -1,3 +1,5 @@
+import { ArmsMarket } from '../components/war/ArmsMarket';
+import { openingForces } from '../systems/arsenal/opening';
 import { GameSelect } from './controls/GameSelect';
 import { war } from '../systems/war/WarSystem';
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState, type PointerEvent, type ReactNode } from 'react';
@@ -37,6 +39,7 @@ import { PlotAlert } from '../components/power/PlotAlert';
 import { SecurityPanel } from '../components/security/SecurityPanel';
 import { Relations } from '../components/war/Relations';
 import { WarAlert } from '../components/war/WarAlert';
+import { WarBoard } from '../components/war/WarBoard';
 import { ColdWarPanel } from '../components/war/ColdWarPanel';
 import { NuclearPanel } from '../components/war/NuclearPanel';
 import { DecisionAlert, EndingAlert, GoalsPanel } from '../components/goals/Goals';
@@ -181,7 +184,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       frame?.contentWindow?.postMessage({ type: 'WD_UNITS', version: 1, player: me ? iso(me) : null, forces, art,
         units: military.all().map((u) => ({ id: u.id, owner: iso(u.owner), at: iso(u.at), region: u.region, to: u.to && iso(u.to), progress: u.progress, days: u.days,
           p: u.region === undefined ? undefined : u.from, q: u.to && u.toRegion !== undefined ? u.dest : undefined,
-          name: u.owner === me ? `${armyName(u.num ?? u.id, tr)}${army.rank(u.id) ? ` ${'★'.repeat(army.rank(u.id))}` : ''}` : undefined,
+          name: u.owner === me ? `${armyName(u.num ?? u.id, tr)}${army.rank(u.id) ? ` ${'◆'.repeat(army.rank(u.id))}` : ''}` : undefined,
           tank: tanks.has(u.owner), icons: icons(u.owner),
           // Armies on a front: enemies on their way to you or on your land, and yours on enemy land.
           fight: u.owner === me ? u.at !== me && war.atWar(territory.ownerOf(u.at)) : war.atWar(u.owner) && !!me && (u.at === me || u.to === me) })) }, window.location.origin);
@@ -279,6 +282,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       active.take(pendingId!);
       setNotice('');
       if (!economy.count) void startFromData().catch(() => setNotice('تعذر تحميل بيانات الاقتصاد'));
+      openingForces(pendingId!, countryList(geography).find((c) => c.id === pendingId)?.center);
       chronicle.add({ category: 'decision', title: 'توليت قيادة {a}', a: pendingId! });
     } catch { setNotice('تعذّر تغيير الدولة'); }
     setPendingId(undefined);
@@ -323,7 +327,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       case 'power': return <PowerPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'security': return <SecurityPanel countryId={playerId} countries={countryList(geography).map((c) => ({ id: c.id, name: nameOf(c.id) }))} />;
       case 'technology': return <TechTree countryId={playerId} />;
-      case 'trade': return <><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
+      case 'trade': return <><div className="hall-wrap"><ArmsMarket countryId={playerId} home={countryList(geography).find((c) => c.id === playerId)?.center} nameOf={nameOf} /></div><TradePanel countryId={playerId} countries={countries} /><EconomyCharts countryId={playerId} /></>;
       case 'relations': return <ForeignRelations countryId={playerId} countries={countries} onFocus={focus} />;
       case 'rivalry': return <RivalryPanel countryId={playerId} />;
       case 'media': return <MediaPanel countryId={playerId} nameOf={nameOf} />;
@@ -364,7 +368,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
   return (
     <div className={`shell ${mobile ? 'shell--mobile' : `${layout.nav ? 'shell--nav' : ''} ${layout.info ? 'shell--info' : ''} ${section ? 'shell--section' : ''}`}`}>
       <header className="shell__top">
-        <strong>{home ? <><CountryFlag code={flagOf(home)} name={displayName(home)} /> {displayName(home)}</> : <bdi>{gameConfig.title}</bdi>}</strong>
+        <strong dir={home ? undefined : 'ltr'}>{home ? <><CountryFlag code={flagOf(home)} name={displayName(home)} /> {displayName(home)}</> : <bdi>{gameConfig.title}</bdi>}</strong>
         <time dir="ltr">{clock.date}</time>
         <button onClick={() => engine.toggle()} aria-label={tr(clock.paused ? 'استئناف' : 'إيقاف مؤقت')}><Icon name={clock.paused ? 'play' : 'pause'} /></button>
         {!mobile && playerId && <StatStrip countryId={playerId} speeds={engine.config.clock.speeds} speed={clock.speed} onSpeed={(s) => engine.setSpeed(s)} />}
@@ -380,6 +384,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         <iframe key={lang} ref={strategicMapFrame} className="shell__map" title={tr('WORLD DOMINION MAP V17 — متزامنة مع المحاكاة')}
           src={`${import.meta.env.BASE_URL}strategic-map-v17/world-dominion-map.html`} />
         {playerId && !menu && <WarAlert countryId={playerId} nameOf={nameOf} onNews={() => engine.pause()} />}
+        {playerId && !menu && !armyCard && <WarBoard countryId={playerId} nameOf={nameOf} />}
         {all && <AllSections current={section} onPick={(id) => { setAll(false); open(id); }} onClose={() => setAll(false)} />}
         {playerId && <PlotAlert countryId={playerId} />}
         {playerId && !menu && !pending && <PartyPicker countryId={playerId} onOpen={() => engine.pause()} />}
@@ -391,7 +396,7 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
         {notice && <p className="shell__alert" role="alert">{tr(notice)} <button onClick={() => setNotice('')}>{tr('إغلاق')}</button></p>}
       </main>
 
-      {!mobile && layout.info && <aside className="shell__info" aria-label={tr('لوحة الدولة')}><button className="shell__infoClose" onClick={() => dispatch({ type: 'toggleInfo' })} aria-label={tr('إغلاق')}>✕</button>{country}</aside>}
+      {!mobile && layout.info && <aside className="shell__info" aria-label={tr('لوحة الدولة')}><button className="shell__infoClose" onClick={() => dispatch({ type: 'toggleInfo' })} aria-label={tr('إغلاق')}>×</button>{country}</aside>}
 
       {!mobile && <section className="shell__events" aria-label={tr('الأحداث')} style={layout.events ? { height: eventsHeight } : undefined}>
         {layout.events && <div className="resizer" role="separator" aria-orientation="horizontal" aria-label={tr('تغيير ارتفاع اللوحة')} tabIndex={0}

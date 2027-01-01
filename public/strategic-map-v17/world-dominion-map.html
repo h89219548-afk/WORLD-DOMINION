@@ -104,7 +104,7 @@ const inside=(p,x,y)=>{g.save();g.setTransform(1,0,0,1,0,0);const r=x>=p.box[0]&
 const caps={};for(const t of D.t)if(t[5]&&!caps[t[6]]){const p=P.find(p=>p.c===t[6]&&inside(p,t[0],Y(t[1])));if(p)caps[t[6]]={p,n:t[2]}}
 function show(){$('panel').classList.toggle('on',!!sel);if(!sel)return;const o=own(sel),n=P.filter(p=>own(p)===o).length,cap=caps[sel.c];
 {let e=$('fg');if(!e){e=document.createElement('img');e.id='fg';e.style.cssText='width:40px;height:30px;border:1px solid #37496e';$('info').before(e)}e.hidden=!FL[o];if(FL[o])e.src=FL[o];e.alt=CN[o]}
-$('info').textContent=`${sel.ar} — ${tr('الأصل:','Origin:')} ${CN[sel.c]} — ${tr('المالك:','Owner:')} ${CN[o]}${o!==sel.c?tr(' (محتلة)',' (occupied)'):''} — ${tr('مقاطعات المالك:','Owner provinces:')} ${n}${cap?` — ${tr('عاصمة الأصل:','Original capital:')} ${cap.n} ${tr('بيد','held by')} ${CN[own(cap.p)]}`:''}${S.layer&&!['terrain','mil','inf'].includes(S.layer)?` — ${fmt(stat(sel.c))}`:''} ${tr(' — الجيش: ',' — Army: ')}${S.mil?.[sel.id]||0}${tr(' — البنية: ',' — Infra: ')}${S.inf?.[sel.id]||0}/5 (${sel.id})`;$('own').value=o;$('col').value=color(o).startsWith('#')?color(o):'#888888'}
+$('info').textContent=`${sel.ar} — ${CN[o]}${o!==sel.c?`${tr(' (محتلة، الأصل: ',' (occupied, origin: ')}${CN[sel.c]})`:''}${S.layer&&!['terrain','mil','inf'].includes(S.layer)?` — ${fmt(stat(sel.c))}`:''}`;$('own').value=o;$('col').value=color(o).startsWith('#')?color(o):'#888888'}
 function transfer(list){if(!sel)return;const to=$('own').value;snap();for(const p of list)S.owners[p.id]=to;save();borders();show();paint()}
 const pts=new Map;let moved=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY])};

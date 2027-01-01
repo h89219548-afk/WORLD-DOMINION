@@ -1,11 +1,10 @@
 import type { GameSystem } from '../../core/types/system';
-import { arsenal } from '../arsenal/ArsenalSystem';
+import { arsenal, BATCH } from '../arsenal/ArsenalSystem';
 import { BRANCHES, FAMILIES, modelName, type Branch } from '../arsenal/weapons';
 import { economy, population } from '../economy/EconomySystem';
 import { military, type Unit } from '../military/MilitarySystem';
 
-/** Pieces that one purchase in the war tree stands for. */
-export const BATCH: Record<Branch, number> = { tank: 100, air: 25, navy: 5, sub: 2, artillery: 50, missile: 20, defence: 10, drone: 50 };
+export { BATCH };
 /** Equipment that travels with land armies. Aircraft and ships are national forces. */
 export const LAND: Branch[] = ['tank', 'artillery', 'missile', 'defence', 'drone'];
 
@@ -37,6 +36,8 @@ type Troops = Partial<Record<TroopId, number>>;
 
 export interface Losses { armies: number; soldiers: number; equipment: Partial<Record<Branch, number>> }
 
+export interface Fallen { armies: number; soldiers: number; theirArmies: number; theirSoldiers: number }
+
 /** Battles won to earn each rank, and the ranks themselves. A rank is worth one point in battle. */
 export const WINS_PER_RANK = 3;
 export const RANKS = ['جيش جديد', 'جيش متمرس', 'جيش النخبة', 'جيش أسطوري'];
@@ -55,7 +56,7 @@ export class ArmySystem implements GameSystem {
 
   init() {}
   dispose() { this.resetState(); }
-  resetState() { this.troops = {}; this.gear = {}; this.spied = {}; this.day = 0; this.report = {}; this.worn = {}; this.wins = {}; this.changed(); }
+  resetState() { this.troops = {}; this.gear = {}; this.spied = {}; this.day = 0; this.report = {}; this.worn = {}; this.wins = {}; this.fallen = {}; this.changed(); }
 
   troopsOf(unit: number): Record<TroopId, number> {
     const t = this.troops[unit] ?? {};
@@ -95,6 +96,8 @@ export class ArmySystem implements GameSystem {
   private reserved(owner: string, model: string) {
     return military.all().filter((u) => u.owner === owner).reduce((n, u) => n + (this.gear[u.id]?.[model] ?? 0), 0);
   }
+  /** Pieces no army has set aside. */
+  free(owner: string, model: string) { return arsenal.count(owner, model) && (this.stock(owner, BRANCHES.map(([b]) => b)).find((e) => e.model === model)?.count ?? 0) - this.reserved(owner, model); }
   assigned(unit: number, model: string) { return this.gear[unit]?.[model] ?? 0; }
   /** Moves one batch of a model into (1) or out of (-1) an army. */
   assign(owner: string, unit: number, model: string, step: 1 | -1): boolean {
@@ -134,6 +137,16 @@ export class ArmySystem implements GameSystem {
   rank(unit: number) { return Math.min(RANKS.length - 1, Math.floor(this.victoriesOf(unit) / WINS_PER_RANK)); }
   honour(units: readonly Unit[]) {
     for (const u of units) this.wins = { ...this.wins, [u.id]: this.victoriesOf(u.id) + 1 };
+    this.changed();
+  }
+
+  /** What the land war against each enemy has cost both sides. */
+  private fallen: Record<string, Fallen> = {};
+  fallenAgainst(enemy: string): Fallen { return this.fallen[enemy] ?? { armies: 0, soldiers: 0, theirArmies: 0, theirSoldiers: 0 }; }
+  /** Adds the last battle to the count against one enemy. */
+  record(enemy: string, me: string) {
+    const t = this.fallenAgainst(enemy), mine = this.report[me], theirs = this.report[enemy];
+    this.fallen = { ...this.fallen, [enemy]: { armies: t.armies + (mine?.armies ?? 0), soldiers: t.soldiers + (mine?.soldiers ?? 0), theirArmies: t.theirArmies + (theirs?.armies ?? 0), theirSoldiers: t.theirSoldiers + (theirs?.soldiers ?? 0) } };
     this.changed();
   }
 
@@ -194,11 +207,11 @@ export class ArmySystem implements GameSystem {
     this.changed();
   }
 
-  saveState() { return { version: 1, troops: this.troops, gear: this.gear, spied: this.spied, day: this.day, worn: this.worn, wins: this.wins }; }
+  saveState() { return { version: 1, troops: this.troops, gear: this.gear, spied: this.spied, day: this.day, worn: this.worn, wins: this.wins, fallen: this.fallen }; }
   loadState(state: unknown) {
-    const s = state as { version?: unknown; troops?: Record<number, Troops>; gear?: Record<number, Record<string, number>>; spied?: Record<string, number>; day?: number; worn?: Record<string, number>; wins?: Record<number, number> } | null;
+    const s = state as { version?: unknown; troops?: Record<number, Troops>; gear?: Record<number, Record<string, number>>; spied?: Record<string, number>; day?: number; worn?: Record<string, number>; wins?: Record<number, number>; fallen?: Record<string, Fallen> } | null;
     if (s?.version !== 1 || !s.troops || typeof s.troops !== 'object') throw new Error('Invalid army state');
-    this.troops = structuredClone(s.troops); this.gear = structuredClone(s.gear ?? {}); this.spied = { ...s.spied }; this.day = s.day ?? 0; this.worn = { ...s.worn }; this.wins = { ...s.wins }; this.changed();
+    this.troops = structuredClone(s.troops); this.gear = structuredClone(s.gear ?? {}); this.spied = { ...s.spied }; this.day = s.day ?? 0; this.worn = { ...s.worn }; this.wins = { ...s.wins }; this.fallen = { ...s.fallen }; this.changed();
   }
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
   getVersion = () => this.version;

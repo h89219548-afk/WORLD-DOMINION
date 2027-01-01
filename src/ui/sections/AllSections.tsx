@@ -6,7 +6,7 @@ import { SectionArt } from './SectionArt';
 export function AllSections({ current, onPick, onClose }: { current?: SectionId | null; onPick(id: SectionId): void; onClose(): void }) {
   const { tr } = useLang();
   return <div className="all-sections" role="dialog" aria-label={tr('كل الأقسام')}>
-    <header><h2>{tr('كل الأقسام')}</h2><button onClick={onClose} aria-label={tr('إغلاق')}>✕</button></header>
+    <header><h2>{tr('كل الأقسام')}</h2><button onClick={onClose} aria-label={tr('إغلاق')}>×</button></header>
     {GROUPS.map((g) => <section key={g.title}>
       <h3>{tr(g.title)}</h3>
       <div>{g.ids.map((id) => <button key={id} data-go={id} aria-current={current === id || undefined} onClick={() => onPick(id)}>

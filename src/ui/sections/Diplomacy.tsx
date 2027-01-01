@@ -13,6 +13,9 @@ import { trade } from '../../systems/trade/TradeSystem';
 import { useSystems } from '../store';
 import type { CountryRef } from '../countries';
 
+const ORIENTATIONS: Record<ForeignPolicyOrientation, string> = { neutralism: 'الحياد', nonAlignment: 'عدم الانحياز', regionalCooperation: 'التعاون الإقليمي', internationalCooperation: 'التعاون الدولي', economicDiplomacy: 'الدبلوماسية الاقتصادية', strategicPartnerships: 'الشراكات الاستراتيجية', defensiveDiplomacy: 'الدبلوماسية الدفاعية', influence: 'توسيع النفوذ', isolationism: 'العزلة', multilateralism: 'التعددية', greatPowerCompetition: 'منافسة القوى الكبرى', regionalLeadership: 'الزعامة الإقليمية' };
+const PERSONALITIES: Record<DiplomaticPersonality, string> = { cooperative: 'متعاونة', neutral: 'محايدة', cautious: 'حذرة', pragmatic: 'براغماتية', regionalist: 'إقليمية', economic: 'اقتصادية', isolationist: 'انعزالية', multilateralist: 'تعددية', competitive: 'تنافسية' };
+
 export function Diplomacy({ countryId, countries, date }: { countryId: string; countries: CountryRef[]; date: string }) {
   useSystems('diplomacy', 'trade', 'economy');
   const { tr } = useLang();
@@ -73,11 +76,11 @@ export function Diplomacy({ countryId, countries, date }: { countryId: string; c
         <div className="field-stack">
           <label>{tr('توجه السياسة الخارجية')}</label>
           <GameSelect value={policy.orientation} onChange={e => diplomacy.setForeignPolicy(countryId, { orientation: e.target.value as ForeignPolicyOrientation })}>
-            {(['neutralism','nonAlignment','regionalCooperation','internationalCooperation','economicDiplomacy','strategicPartnerships','defensiveDiplomacy','influence','isolationism','multilateralism','greatPowerCompetition','regionalLeadership'] as ForeignPolicyOrientation[]).map(v => <option key={v} value={v}>{v}</option>)}
+            {Object.entries(ORIENTATIONS).map(([v, name]) => <option key={v} value={v}>{tr(name)}</option>)}
           </GameSelect>
           <label>{tr('الشخصية الدبلوماسية')}</label>
           <GameSelect value={policy.personality} onChange={e => diplomacy.setForeignPolicy(countryId, { personality: e.target.value as DiplomaticPersonality })}>
-            {(['cooperative','neutral','cautious','pragmatic','regionalist','economic','isolationist','multilateralist','competitive'] as DiplomaticPersonality[]).map(v => <option key={v} value={v}>{v}</option>)}
+            {Object.entries(PERSONALITIES).map(([v, name]) => <option key={v} value={v}>{tr(name)}</option>)}
           </GameSelect>
         </div>
       </section>

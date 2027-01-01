@@ -6,10 +6,10 @@ import { economy } from '../economy/EconomySystem';
 export const BASE_INCOME = 0.012, LEVEL_INCOME = 0.004, START_FUND = 0.06, LEVEL_COST = 0.03;
 export const MAX_LEVEL = 10;
 export const BUILDINGS = [
-  { id: 'factories', name: 'المصانع', icon: '🏭', gain: { capacity: 0.004 } },
-  { id: 'farms', name: 'المزارع', icon: '🌾', gain: { food: 0.01 } },
-  { id: 'mines', name: 'النفط والمناجم', icon: '⛏️', gain: { energy: 0.01 } },
-  { id: 'ports', name: 'الموانئ والتجارة', icon: '🚢', gain: { productivity: 0.002 } },
+  { id: 'factories', name: 'المصانع', gain: { capacity: 0.004 } },
+  { id: 'farms', name: 'المزارع', gain: { food: 0.01 } },
+  { id: 'mines', name: 'النفط والمناجم', gain: { energy: 0.01 } },
+  { id: 'ports', name: 'الموانئ والتجارة', gain: { productivity: 0.002 } },
 ] as const;
 export type BuildingId = (typeof BUILDINGS)[number]['id'];
 type Levels = Partial<Record<BuildingId, number>>;

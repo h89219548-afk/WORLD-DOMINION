@@ -6,6 +6,7 @@ import { chronicle } from '../../systems/chronicle/ChronicleSystem';
 import { artUrl } from '../army/icons';
 import { BOMBARD_COST, military, PLANS, type PlanId } from '../../systems/military/MilitarySystem';
 import { CountUp } from './CountUp';
+import { WarForces } from './WarBoard';
 import { war } from '../../systems/war/WarSystem';
 import { provincesOf } from '../../systems/war/geo';
 import { territory } from '../../systems/territory/TerritorySystem';
@@ -76,7 +77,7 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
   const losses = (title: string, l?: Losses) => <p className="hall-result"><b>{title}</b>: {l ? <>
     {tr('الجيوش')} <bdi><CountUp to={l.armies} /></bdi> · {tr('الجنود')} <bdi><CountUp to={l.soldiers} /></bdi>
     {BRANCHES.filter(([b]) => l.equipment[b]).map(([b, name]) => <span key={b}> · {tr(name)} <bdi><CountUp to={l.equipment[b]!} /></bdi></span>)}
-  </> : tr('لا جيوش')}</p>;
+  </> : tr('لا جيوش نظامية، سقطت الميليشيا المحلية')}</p>;
   /** At most five tanks a side are drawn; the exact numbers are written underneath. */
   const side = (art: string, n: number, x: number, flip: boolean, dead: number) => Array.from({ length: Math.min(5, n) }, (_, i) => <Tank key={i} art={art} x={x + (i % 2) * (flip ? -20 : 20)} y={30 + i * 26} flip={flip} dead={i < dead} />);
 
@@ -114,9 +115,12 @@ export function BattleScreen({ playerId, date, home, nameOf }: Props) {
           <p className="hall-result" role="status">{tr('انتصرت واحتللت محافظة')} {won.taken}</p>
           {losses(tr('خسائرك'), won.report[playerId])}
           {losses(tr('خسائر العدو'), won.report[won.holder])}
-          {won.spoils > 0 && <p className="hall-result">🏆 {tr('ضممت الدولة كاملة! الغنائم')}: <bdi>${number(Math.round(won.spoils / 1e6))}</bdi> {tr('مليون')}</p>}
+          <p className="hall-result">{tr('جيوشك الباقية في الميدان')}: <bdi>{military.all().filter((u) => u.owner === playerId && u.at === won.place).length}</bdi></p>
+          <WarForces me={playerId} enemy={won.holder} nameOf={nameOf} />
+          {won.spoils > 0 && <p className="hall-result">{tr('ضممت الدولة كاملة! الغنائم')}: <bdi>${number(Math.round(won.spoils / 1e6))}</bdi> {tr('مليون')}</p>}
           <button className="primary" onClick={close}>{tr('إغلاق')}</button>
         </> : <>
+          <WarForces me={playerId} enemy={holder} nameOf={nameOf} />
           <div className="battle-plans" role="radiogroup" aria-label={tr('خطة المعركة')}>
             {([['direct', 'هجوم مباشر', 'الخسائر كاملة'], ['flank', 'التفاف', 'يلزم قوة أكثر وتخسر جيشا أقل'], ['bombard', 'قصف أولًا', 'يلزم طيران ومال، ويضعف الدفاع']] as const).map(([id, name, note]) =>
               <button key={id} role="radio" aria-checked={plan === id} onClick={() => setPlan(id)}><b>{tr(name)}</b><small>{tr(note)}</small></button>)}

@@ -64,7 +64,7 @@ export class WarSystem implements GameSystem {
     if (!cause || other === me || this.atWar(other) || this.truce(other) || nuclear.deters(other, me)) return false;
     this.begin(me, other, cause);
     politics.act(me, (s) => { s.government.approval = clamp(s.government.approval - 3); return true; });
-    this.tell('war', other, 'أعلنت الحرب', undefined);
+    this.tell('war', other, 'صارت في حرب معك', undefined);
     this.changed();
     return true;
   }

@@ -19,7 +19,7 @@ export function StatStrip({ countryId, speeds, speed, onSpeed }: { countryId: st
   ];
   return (
     <div className="strip">
-      {items.map(([k, v]) => <span key={k}><small>{k === 'المال' && '💰 '}{tr(k)}</small> <b dir="ltr">{v}</b></span>)}
+      {items.map(([k, v]) => <span key={k}><small>{tr(k)}</small> <b dir="ltr">{v}</b></span>)}
       <GameSelect aria-label={tr('سرعة اللعبة')} value={speed} onChange={(x) => onSpeed(Number(x.target.value))}>
         {speeds.map((s) => <option key={s} value={s}>×{s}</option>)}
       </GameSelect>

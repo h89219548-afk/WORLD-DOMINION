@@ -19,7 +19,7 @@ export function MediaPanel({ countryId, nameOf }: { countryId: string; nameOf(id
     <div className="hall-wrap"><section className="hall power">
       <div className="hall-card">
         <b>{tr('سياسة الإعلام')}</b>
-        <div className="power-row">{POLICIES.map(([id, title]) => <button key={id} className={m.policy === id ? 'primary' : ''} aria-pressed={m.policy === id} onClick={() => media.setPolicy(countryId, id)}>{m.policy === id ? '✓ ' : ''}{tr(title)}</button>)}</div>
+        <div className="power-row">{POLICIES.map(([id, title]) => <button key={id} className={m.policy === id ? 'primary' : ''} aria-pressed={m.policy === id} onClick={() => media.setPolicy(countryId, id)}>{m.policy === id ? '● ' : ''}{tr(title)}</button>)}</div>
         <small>{tr(POLICIES.find(([id]) => id === m.policy)![2])}</small>
         <label>{tr('مصداقية الإعلام')} <bdi>{Math.round(m.credibility)}%</bdi><progress max={100} value={m.credibility} /></label>
       </div>

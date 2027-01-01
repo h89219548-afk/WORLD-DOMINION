@@ -38,7 +38,7 @@ export function GoalsPanel({ countryId }: { countryId: string }) {
       <div className="hall-card">
         <b>{tr('المهمات')}</b>
         {goals.missions(countryId).map((m) => <div key={m.id}>
-          <small>{m.done ? '✓ ' : ''}{tr(m.title)} <bdi>{m.value}/{m.goal}</bdi></small>
+          <small>{m.done ? '● ' : ''}{tr(m.title)} <bdi>{m.value}/{m.goal}</bdi></small>
           <progress max={m.goal} value={m.value} />
         </div>)}
       </div>
@@ -70,7 +70,7 @@ export function DecisionAlert() {
   const [opened, setOpened] = useState<string>();
   const dilemma = decisions.pending();
   if (!dilemma) return null;
-  if (opened !== dilemma.id) return <button className="news-chip news-chip--decision" onClick={() => setOpened(dilemma.id)}>❓ {tr('قرار')}</button>;
+  if (opened !== dilemma.id) return <button className="news-chip news-chip--decision" onClick={() => setOpened(dilemma.id)}>؟ {tr('قرار')}</button>;
   return <div className="war-news decision" role="dialog" aria-label={tr('قرار')}>
     <b>{tr(dilemma.title)}</b>
     {dilemma.choices.map((c, i) => <button key={c.label} onClick={() => { setOpened(undefined); decisions.choose(i as 0 | 1); }}>{tr(c.label)}<small>{tr(c.effect)}</small></button>)}

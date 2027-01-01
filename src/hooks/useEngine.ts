@@ -50,9 +50,10 @@ export function useEngine(repository: GeoRepository) {
     };
     military.bonus = (units) => army.bonus(units);
     military.victors = (units) => army.honour(units);
-    military.casualties = (lost, attacker) => {
+    military.casualties = (lost, attacker, holder) => {
       army.casualties(lost);
       const me = engine.state.getState().player.activeCountryId, mine = me ? army.report[me] : undefined;
+      if (me === attacker) army.record(holder, me); else if (me === holder) army.record(attacker, me);
       if (mine && attacker !== me) chronicle.add({ category: 'crisis', title: 'خسرت {n} من جيوشك و{x} جندي أمام {a}', a: attacker, n: mine.armies, x: mine.soldiers.toLocaleString('en') });
     };
     war.prefer = (attacker, place) => military.front(attacker, place);
@@ -74,7 +75,8 @@ export function useEngine(repository: GeoRepository) {
       const s = economy.get(place), people = s ? population(s) : 0;
       // A country fought province by province is fought many times, so each fight is a little smaller.
       const militia = provincesOf(place).length ? (people > 1e8 ? 4 : people > 3e7 ? 3 : 2) : people > 1e8 ? 5 : people > 3e7 ? 4 : people > 8e6 ? 3 : people > 2e6 ? 2 : 1;
-      return militia + worldOrder.defenceBonus(owner) + nuclear.guard(owner);
+      // A heavily armed country is harder to take.
+      return militia + Math.min(3, Math.floor(arsenal.power(owner) / 60)) + worldOrder.defenceBonus(owner) + nuclear.guard(owner);
     };
     // Debt above two years of output: the player can no longer pay a large army.
     military.broke = (owner) => { const s = economy.get(owner); return owner === engine.state.getState().player.activeCountryId && !!s && s.debt > 24 * s.gdp.nominal; };

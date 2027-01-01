@@ -34,7 +34,7 @@ export function WarTree({ countryId, home }: { countryId: string; home?: Point }
     <div className="hall-wrap"><section className="hall war">
       <div className="war-head"><span>{tr('قوة العتاد')}: <bdi>{arsenal.power(countryId)}</bdi></span>
         <small>{tr('الوحدات البرية')} <bdi dir="ltr">{units}/{military.unitLimit(countryId)}</bdi> · {tr('القوات الجوية')} <bdi>{forces.air}</bdi> · {tr('القوات البحرية')} <bdi>{forces.navy}</bdi></small></div>
-      <div className="war-families">{FAMILIES.map((x) => <button key={x.id} aria-pressed={x.id === familyId} onClick={() => { setFamily(x.id); setPicked(1); }}>{tr(x.title)}{x.id === own?.id && ' ★'}</button>)}</div>
+      <div className="war-families">{FAMILIES.map((x) => <button key={x.id} aria-pressed={x.id === familyId} onClick={() => { setFamily(x.id); setPicked(1); }}>{tr(x.title)}{x.id === own?.id && ' ◆'}</button>)}</div>
       <div className="war-tabs" role="tablist">{BRANCHES.filter(([b]) => f.models[b]).map(([b, title]) => <button key={b} role="tab" aria-selected={branch === b} onClick={() => { setBranch(b); setPicked(1); }}>{tr(title)}</button>)}</div>
       <div className="war-tree">{models.map((entry, i) => {
         const [model, shape] = entry.split('|'), n = i + 1;

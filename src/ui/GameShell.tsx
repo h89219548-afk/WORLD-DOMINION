@@ -182,11 +182,11 @@ export function GameShell({ geography, engine, active, selection, saves, clock, 
       const icons = (owner: string) => { let found = shown.get(owner); if (!found) shown.set(owner, (found = best(owner, LAND))); return found; };
       const forces = me && home ? (['air', 'navy'] as const).map((kind, i) => ({ kind, count: operations.free(me, kind), p: [home[0] + (i ? 2.5 : -2.5), home[1] + 2], icons: best(me, kind === 'air' ? ['air'] : ['navy', 'sub']) })).filter((f) => f.count) : [];
       const strike = operations.lastStrike();
-      const fleets = operations.all().filter((f) => f.owner === me).map((f) => {
+      const fleets = operations.all().map((f) => {
         const to = STRAITS.find((s) => s.id === f.strait)!.at, t = f.progress / f.days;
         // Two forces at one strait stand side by side.
         const side = f.branch === 'air' ? 1.2 : -1.2;
-        return { kind: f.branch, p: [f.from[0] + (to[0] + side - f.from[0]) * t, f.from[1] + (to[1] - f.from[1]) * t], q: t < 1 ? [to[0] + side, to[1]] : undefined, left: f.days - f.progress };
+        return { kind: f.branch, foe: f.owner !== me, p: [f.from[0] + (to[0] + side - f.from[0]) * t, f.from[1] + (to[1] - f.from[1]) * t], q: t < 1 ? [to[0] + side, to[1]] : undefined, left: f.days - f.progress };
       });
       const tanks = new Set<string>();
       for (const owner of new Set(military.all().map((u) => u.owner))) if (army.stock(owner, ['tank']).length) tanks.add(owner);

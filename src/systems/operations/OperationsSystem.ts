@@ -1,4 +1,5 @@
 import type { GameSystem } from '../../core/types/system';
+import { CENTERS } from '../../geography/centers';
 import { chronicle } from '../chronicle/ChronicleSystem';
 import { diplomacy } from '../diplomacy/DiplomacySystem';
 import { economy } from '../economy/EconomySystem';
@@ -38,6 +39,7 @@ const km = ([x1, y1]: Point, [x2, y2]: Point) => 111 * Math.hypot((x2 - x1) * Ma
 /** Fleets holding straits, and air or naval strikes on a country at war. */
 export class OperationsSystem implements GameSystem {
   readonly id = 'operations';
+  player: () => string | null | undefined = () => null;
   private fleets: Fleet[] = [];
   private ready: Record<string, number> = {};
   private seq = 0;
@@ -87,19 +89,63 @@ export class OperationsSystem implements GameSystem {
     if (!province || this.blocked(owner, enemy, branch, target)) return null;
     economy.charge(owner, STRIKE_COST);
     this.ready = { ...this.ready, [`${owner}:${branch}`]: this.day + STRIKE_DAYS };
-    // The defender's own wings or fleets may catch the attackers.
-    const risk = Math.min(0.5, 0.08 + 0.05 * military.forces(enemy)[branch]);
-    let result: Strike['result'] = 'hit';
-    if (seededUnit(`${owner}:${enemy}:${branch}:${this.day}:${++this.seq}`) < risk) {
-      result = 'shot';
-      if (branch === 'air') military.downWing(owner); else military.sink(owner);
-    } else if (target === 'province' && military.bombard(enemy, region, owner)) result = 'army';
-    else economy.develop(enemy, target === 'port' ? { productivity: -0.012 } : target === 'factory' ? { capacity: -0.015 } : { capacity: -0.008 });
+    const result = this.hit(owner, enemy, branch, target, region, province);
     diplomacy.adjust(owner, enemy, -5, 'Air or naval strike');
-    this.last = { seq: this.seq, owner, enemy, branch, target, region, at: [province[1], province[2]], result };
     chronicle.add({ category: 'crisis', title: result === 'shot' ? 'أُحبطت ضربتنا على {a}' : 'قصفنا أهدافاً في {a}', a: enemy });
     this.changed();
     return this.last;
+  }
+
+  private hit(owner: string, defender: string, branch: Branch, target: Target, region: number, province: [string, number, number]) {
+    // The defender's own wings or fleets may catch the attackers.
+    const risk = Math.min(0.5, 0.08 + 0.05 * military.forces(defender)[branch]);
+    let result: Strike['result'] = 'hit';
+    if (seededUnit(`${owner}:${defender}:${branch}:${this.day}:${++this.seq}`) < risk) {
+      result = 'shot';
+      if (branch === 'air') military.downWing(owner); else military.sink(owner);
+    } else if (target === 'province' && military.bombard(defender, region, owner)) result = 'army';
+    else economy.develop(defender, target === 'port' ? { productivity: -0.012 } : target === 'factory' ? { capacity: -0.015 } : { capacity: -0.008 });
+    this.last = { seq: this.seq, owner, enemy: defender, branch, target, region, at: [province[1], province[2]], result };
+    return result;
+  }
+
+  /** Each month an enemy may bomb the player, or send a fleet to a strait. */
+  private enemies() {
+    const me = this.player();
+    if (!me) return;
+    for (const enemy of new Set(war.allWars().map((w) => w.enemy))) {
+      const branch: Branch | undefined = this.free(enemy, 'air') ? 'air' : this.free(enemy, 'navy') && coastal(me) ? 'navy' : undefined;
+      const provinces = provincesOf(me);
+      if (branch && provinces.length && seededUnit(`raid:${enemy}:${this.day}`) < 0.35) {
+        const region = Math.floor(seededUnit(`where:${enemy}:${this.day}`) * provinces.length);
+        const target: Target = (['province', 'factory'] as const)[Math.floor(seededUnit(`what:${enemy}:${this.day}`) * 2)]!;
+        const result = this.hit(enemy, me, branch, target, region, provinces[region]!);
+        chronicle.add({ category: 'crisis', title: result === 'shot' ? 'أسقطنا هجوماً من {a}' : '{a} قصفت أرضنا', a: enemy });
+      }
+      const home = CENTERS[enemy.slice(8)];
+      if (home && coastal(enemy) && this.free(enemy, 'navy') && !this.deployed(enemy, 'navy') && seededUnit(`fleet:${enemy}:${this.day}`) < 0.3) {
+        // The nearest strait, preferring one on the player's own coast.
+        const cost = (s: Strait) => km(home, s.at) - (s.coasts.includes(me) ? 5000 : 0);
+        const to = [...STRAITS].sort((a, b) => cost(a) - cost(b))[0]!;
+        this.fleets = [...this.fleets, { id: ++this.seq, owner: enemy, branch: 'navy', strait: to.id, from: home, progress: 0, days: Math.max(2, Math.ceil(km(home, to.at) / 700)) }];
+      }
+    }
+    // A fleet goes home when its war ends.
+    this.fleets = this.fleets.filter((f) => f.owner === me || war.atWar(f.owner));
+  }
+
+  /** Where the player's force and an enemy's meet, one of them is lost. */
+  private battles() {
+    const me = this.player();
+    for (const s of STRAITS) {
+      const here = this.fleets.filter((f) => f.strait === s.id && f.progress >= f.days);
+      const mine = here.find((f) => f.owner === me), theirs = here.find((f) => f.owner !== me && war.atWar(f.owner));
+      if (!mine || !theirs) continue;
+      const lost = seededUnit(`clash:${s.id}:${this.day}`) < 0.5 ? mine : theirs;
+      if (lost.branch === 'air') military.downWing(lost.owner); else military.sink(lost.owner);
+      this.fleets = this.fleets.filter((f) => f !== lost);
+      chronicle.add({ category: 'crisis', title: lost === mine ? 'خسرنا قوة في معركة المضيق أمام {a}' : 'أغرقنا أسطول {a} في المضيق', a: theirs.owner });
+    }
   }
 
   private monthly() {
@@ -109,6 +155,9 @@ export class OperationsSystem implements GameSystem {
       const gdp = economy.get(owner)?.gdp.nominal;
       if (gdp) economy.earn(owner, gdp * TOLL);
       for (const coast of s.coasts) {
+        const me = this.player();
+        // An enemy holding the strait chokes the player; the player holding it chokes an enemy.
+        if (coast === me && owner !== me && war.atWar(owner)) { economy.develop(me, { productivity: -CHOKE }); continue; }
         if (coast === owner || !war.atWar(coast)) continue;
         economy.develop(coast, { productivity: -CHOKE });
         // An enemy fleet on that coast fights for the strait: one side loses a ship.
@@ -142,7 +191,7 @@ export class OperationsSystem implements GameSystem {
     });
     // Forces lost elsewhere come out of the deployments.
     for (const f of [...this.fleets].reverse()) if (this.deployed(f.owner, f.branch) > military.forces(f.owner)[f.branch]) { this.fleets = this.fleets.filter((x) => x.id !== f.id); moved = true; }
-    if (time.date.endsWith('-01') && this.fleets.length) { this.monthly(); moved = true; }
+    if (time.date.endsWith('-01')) { this.enemies(); this.battles(); this.monthly(); moved = true; }
     if (moved || Object.values(this.ready).some((d) => d >= this.day)) this.changed();
   }
 

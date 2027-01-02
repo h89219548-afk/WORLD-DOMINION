@@ -1,7 +1,15 @@
 import { REGIONS } from '../../geography/regions';
+import { REGIONS_AR } from '../../geography/regionsAr';
+import { currentLang } from '../../i18n';
 
 type Spot = [number, number];
-export const provincesOf = (country: string) => REGIONS[country.slice(8)] ?? [];
+const arabic: Record<string, [string, number, number][]> = {};
+/** [name, lng, lat] of each province, named in the game's language. */
+export const provincesOf = (country: string): [string, number, number][] => {
+  const iso = country.slice(8);
+  if (currentLang() !== 'ar') return REGIONS[iso] ?? [];
+  return (arabic[iso] ??= (REGIONS[iso] ?? []).map(([name, x, y], i) => [REGIONS_AR[iso]?.[i] ?? name, x, y]));
+};
 export const gap = (a: Spot, b: Spot) => Math.hypot((a[0] - b[0]) * Math.cos(((a[1] + b[1]) * Math.PI) / 360), a[1] - b[1]);
 const spots = (country: string): Spot[] => provincesOf(country).map(([, x, y]) => [x, y]);
 export const distance = (a: string, b: string) => {

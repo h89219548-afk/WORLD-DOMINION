@@ -2153,4 +2153,8 @@ export const EN: Record<string, string> = {
   'متمركز': 'In position',
   'أرسل': 'Send',
   'اسحب': 'Recall',
+  'أسقطنا هجوماً من {a}': 'We shot down an attack from {a}',
+  '{a} قصفت أرضنا': '{a} bombed our land',
+  'أغرقنا أسطول {a} في المضيق': 'We sank the fleet of {a} at the strait',
+  'يسيطر عليه العدو': 'Held by the enemy',
 };

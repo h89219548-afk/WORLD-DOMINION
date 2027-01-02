@@ -60,6 +60,7 @@ export function useEngine(repository: GeoRepository) {
     war.prefer = (attacker, place) => military.front(attacker, place);
     engine.register(military);
     engine.register(army);
+    operations.player = () => engine.state.getState().player.activeCountryId;
     engine.register(operations);
     engine.register(arsenal);
     occupation.player = () => engine.state.getState().player.activeCountryId;
